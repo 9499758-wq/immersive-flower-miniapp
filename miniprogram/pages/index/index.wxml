@@ -1,0 +1,226 @@
+<view class="page-shell home">
+  <view class="hero">
+    <image class="hero-image" src="../../images/immersive/hero-glasshouse.webp" mode="aspectFill"></image>
+    <view class="hero-shade"></view>
+    <view class="hero-glow"></view>
+    <view class="hero-copy">
+      <view class="pill">{{weatherLabel}}</view>
+      <view class="hero-title">我的秘密花园</view>
+      <view class="hero-subtitle">先去花田种花，再把收获摆进自己的花园。晒图、参赛、冲榜，Top3 后续可送真花。</view>
+      <view class="hero-actions">
+        <view class="primary-btn" bindtap="goSpace">进入我的花园</view>
+        <view class="ghost-btn" bindtap="goMarket">逛鲜花市集</view>
+      </view>
+    </view>
+    <view class="garden-layer layer-a"></view>
+    <view class="garden-layer layer-b"></view>
+    <view class="garden-layer layer-c"></view>
+    <view class="butterfly butterfly-a">✦</view>
+    <view class="butterfly butterfly-b">✧</view>
+  </view>
+
+  <view class="guide-card card" wx:if="{{guideStep === 'home'}}">
+    <view class="fairy">小花仙</view>
+    <view class="guide-copy">
+      <view class="guide-title">欢迎来到你的秘密花园</view>
+      <view class="guide-text">先去花园摆一朵收获花吧。完成首次摆放可得 50 积分和 1 个浇水壶。</view>
+    </view>
+    <view class="primary-btn guide-btn" bindtap="goSpace">开始</view>
+  </view>
+
+  <view class="flower-quote card" bindtap="nextFlowerQuote">
+    <view class="quote-head">
+      <view class="quote-kicker">今日花语</view>
+      <view class="quote-count">{{flowerQuoteProgress}} / {{flowerQuotes.length}}</view>
+    </view>
+    <view class="quote-text">{{flowerQuote}}</view>
+    <view class="quote-pixels">
+      <view class="quote-pixel quote-pixel-a"></view>
+      <view class="quote-pixel quote-pixel-b"></view>
+      <view class="quote-pixel quote-pixel-c"></view>
+    </view>
+  </view>
+
+  <view class="daily-seed-card card" wx:if="{{dailySeedGift}}" bindtap="goGarden">
+    <view class="rare-head">
+      <view>
+        <view class="rare-kicker">Daily Seed Pouch</view>
+        <view class="rare-title">今日种子袋</view>
+      </view>
+      <view class="rare-rate">{{dailySeedGift.canClaimToday ? '可领' : '已领'}}</view>
+    </view>
+    <view class="rare-copy" wx:if="{{dailySeedGift.lastResult}}">
+      {{dailySeedGift.lastResult.message}}。地块有限，先决定今天种哪颗。
+    </view>
+    <view class="rare-copy" wx:else>
+      每天开园必得种子，稀有看概率，进口花材去花田稀有池抽。
+    </view>
+    <view class="rare-action">去花田领取</view>
+  </view>
+
+  <view class="rare-card card" wx:if="{{rareLottery}}">
+    <view class="rare-head">
+      <view>
+        <view class="rare-kicker">Imported Bloom Drop</view>
+        <view class="rare-title">今日进口稀有花材</view>
+      </view>
+      <view class="rare-rate">{{rareLottery.effectiveRate}}%</view>
+    </view>
+    <view class="rare-copy" wx:if="{{rareResult && rareResult.won}}">
+      你今天抽中了 <text class="rare-name">{{rareResult.seedName}}</text>，已经放进种子背包和我的花园库存。
+    </view>
+    <view class="rare-copy" wx:elif="{{rareResult && !rareResult.won}}">
+      今天没抽中进口花材，但已经补偿积分。连续打开 {{rareLottery.streakMisses}} 天，会更快触发保底。
+    </view>
+    <view class="rare-copy" wx:else>
+      进口花材只通过每日开园抽取。帝王花、班克木、针垫花、蝴蝶兰都在这里。
+    </view>
+    <scroll-view scroll-x class="rare-scroll" show-scrollbar="false">
+      <view class="rare-row">
+        <block wx:for="{{rareLottery.pool}}" wx:key="id">
+          <view class="rare-seed-card {{item.active ? '' : 'rare-seed-off'}}">
+            <view class="rare-seed-aura"></view>
+            <image class="rare-seed-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="rare-seed-name">{{item.name}}</view>
+            <view class="rare-seed-meta">{{item.source}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="rare-action" bindtap="goRarePool">去花田看进口稀有池</view>
+  </view>
+
+  <view class="greenhouse-status" wx:if="{{garden && greenhouse}}" bindtap="goGarden">
+    <view class="greenhouse-pixel">
+      <image class="greenhouse-icon" src="/images/pixel/hut-admin.png" mode="aspectFit"></image>
+    </view>
+    <view class="greenhouse-copy">
+      <view class="greenhouse-title">Lv.{{greenhouse.level.level}} {{greenhouse.level.name}}</view>
+      <view class="greenhouse-desc">{{garden.matureCount}} 块可收获 · {{garden.activeCount}} 块生长中 · 活力 {{greenhouse.energy}}/{{greenhouse.maxEnergy}}</view>
+      <view class="greenhouse-track">
+        <view class="greenhouse-fill" style="width: {{greenhouse.levelProgress}}%;"></view>
+      </view>
+    </view>
+    <view class="greenhouse-action">{{readyCommissions ? readyCommissions + ' 个可领' : '进入'}}</view>
+  </view>
+
+  <view class="game-ribbon" wx:if="{{garden && greenhouse}}">
+    <view class="ribbon-item" bindtap="goGarden">
+      <view class="ribbon-value">{{garden.matureCount}}</view>
+      <view class="ribbon-label">收花换券</view>
+    </view>
+    <view class="ribbon-item" bindtap="goGarden">
+      <view class="ribbon-value">{{greenhouse.rewardDrops.length}}</view>
+      <view class="ribbon-label">最新掉落</view>
+    </view>
+    <view class="ribbon-item" bindtap="goMarket">
+      <view class="ribbon-value">+活力</view>
+      <view class="ribbon-label">买真花补给</view>
+    </view>
+    <view class="ribbon-item" bindtap="goExhibition">
+      <view class="ribbon-value">{{exhibition.rareCollectedCount}}/{{exhibition.totalRareCount}}</view>
+      <view class="ribbon-label">稀有展馆</view>
+    </view>
+    <view class="ribbon-item" bindtap="goMarket" wx:if="{{market}}">
+      <view class="ribbon-value">{{market.flowerCoins}}</view>
+      <view class="ribbon-label">花晶币</view>
+    </view>
+  </view>
+
+  <view class="economy-card card" wx:if="{{market}}">
+    <view class="rare-head">
+      <view>
+        <view class="rare-kicker">Play To Bloom</view>
+        <view class="rare-title">养花卖花买真花</view>
+      </view>
+      <view class="rare-rate">{{market.flowerCoins}}</view>
+    </view>
+    <view class="rare-copy">把自己种出来的花卖成花晶币，再在真花订单里抵扣。{{market.discountPreview.summaryText}}</view>
+    <view class="economy-pills">
+      <view class="economy-pill">{{market.rateText}}</view>
+      <view class="economy-pill">最高抵扣 {{market.discountCapRate}}%</view>
+      <view class="economy-pill">{{market.inventory.length}} 种可交易</view>
+    </view>
+    <view class="rare-action" bindtap="goMarket">去虚拟花市和真花铺</view>
+  </view>
+
+  <view class="exhibition-entry card" wx:if="{{exhibition}}" bindtap="goExhibition">
+    <view class="exhibition-stage-mini">
+      <block wx:for="{{exhibition.highlighted}}" wx:key="seedId">
+        <image class="exhibition-mini-flower {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+      </block>
+    </view>
+    <view class="exhibition-entry-copy">
+      <view class="exhibition-title">花艺珍藏展馆</view>
+      <view class="exhibition-desc">热度 {{exhibition.heat}} · 连续打卡 {{exhibition.visitStreak}} 天 · 进口稀有 {{exhibition.rareCollectedCount}}/{{exhibition.totalRareCount}}</view>
+    </view>
+    <view class="exhibition-action">进馆</view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-card card" bindtap="goSpace">
+      <view class="quick-icon">🏠</view>
+      <view class="quick-name">我的花园</view>
+      <view class="quick-desc">摆花、晒图、冲排行榜</view>
+    </view>
+    <view class="quick-card card" bindtap="goMarket">
+      <view class="quick-icon">🌸</view>
+      <view class="quick-name">鲜花市集</view>
+      <view class="quick-desc">购买真花会补活力、掉花种</view>
+    </view>
+    <view class="quick-card card" bindtap="goGarden">
+      <view class="quick-icon">🌱</view>
+      <view class="quick-name">我的花田</view>
+      <view class="quick-desc">{{garden.matureCount}} 块可收 · {{readyCommissions}} 个委托可领</view>
+    </view>
+    <view class="quick-card card" bindtap="goExhibition">
+      <view class="quick-icon">馆</view>
+      <view class="quick-name">花艺展馆</view>
+      <view class="quick-desc">展示收藏花和进口稀有花材</view>
+    </view>
+    <view class="quick-card card" bindtap="goCart">
+      <view class="quick-icon">🛒</view>
+      <view class="quick-name">购物车</view>
+      <view class="quick-desc">{{totalCount}} 件待结算</view>
+    </view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">今日花园灵感</view>
+    <view class="section-subtitle">收获花可以摆成花径、迷宫、爱心、字母和节日图案，作品可开放投票。</view>
+    <view class="ranking-preview">
+      <block wx:for="{{leaderboard}}" wx:key="id">
+        <view class="ranking-card card" bindtap="goSpace">
+          <view class="ranking-index">#{{item.rank}}</view>
+          <view class="ranking-main">
+            <view class="ranking-title">{{item.title}}</view>
+            <view class="ranking-desc">{{item.nickname}} · {{item.layoutCount}} 朵花 · {{item.votes}} 票</view>
+          </view>
+          <view class="ranking-prize">{{item.topPrize ? '真花候选' : '投票'}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">本周推荐</view>
+    <view class="product-list">
+      <block wx:for="{{products}}" wx:key="id">
+        <view class="product-card card">
+          <view class="product-art">
+            <image class="product-art-img" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+          </view>
+          <view class="product-copy">
+            <view class="product-name">{{item.name}}</view>
+            <view class="product-desc">{{item.desc}}</view>
+            <view class="product-price">¥{{item.price}}</view>
+          </view>
+          <view class="primary-btn small-btn" data-id="{{item.id}}" bindtap="addProduct">加购</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="floating-cart" bindtap="goCart">🛒 {{totalCount}}</view>
+  <view class="profile-float" bindtap="goProfile">👤</view>
+</view>

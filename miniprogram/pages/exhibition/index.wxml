@@ -1,0 +1,134 @@
+<view class="page-shell exhibition-page" wx:if="{{exhibition}}">
+  <view class="hall-hero">
+    <image class="hall-hero-bg" src="/images/pixel/greenhouse-pixel.png" mode="aspectFill"></image>
+    <view class="hall-hero-shade"></view>
+    <view class="hall-copy">
+      <view class="hall-kicker">Bloom Museum</view>
+      <view class="hall-title">{{exhibition.title}}</view>
+      <view class="hall-desc">把自己种出来的好看花、抽到的进口稀有花，都陈列成一座会长热度的像素展馆。</view>
+    </view>
+    <view class="hall-stats">
+      <view class="hall-stat">
+        <view class="hall-value">{{exhibition.heat}}</view>
+        <view class="hall-label">展馆热度</view>
+      </view>
+      <view class="hall-stat">
+        <view class="hall-value">{{exhibition.rareCollectedCount}} / {{exhibition.totalRareCount}}</view>
+        <view class="hall-label">稀有收藏</view>
+      </view>
+      <view class="hall-stat">
+        <view class="hall-value">{{exhibition.visitStreak}}</view>
+        <view class="hall-label">连续打卡</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="action-flash" wx:if="{{actionText}}">{{actionText}}</view>
+
+  <scroll-view scroll-x class="hall-tabs" show-scrollbar="false">
+    <view class="hall-tab-row">
+      <block wx:for="{{exhibition.halls}}" wx:key="id">
+        <view class="hall-tab {{item.active ? 'hall-tab-active' : ''}}" data-id="{{item.id}}" bindtap="selectHall">
+          <view class="hall-tab-name">{{item.name}}</view>
+          <view class="hall-tab-desc">{{item.desc}}</view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="museum-card card">
+    <view class="museum-head">
+      <view>
+        <view class="museum-title">{{exhibition.selectedHall.name}}</view>
+        <view class="museum-desc">{{exhibition.lastActionText}}</view>
+      </view>
+      <view class="museum-actions">
+        <view class="ghost-btn mini-btn" bindtap="rotateShowcase">换展</view>
+        <view class="primary-btn mini-btn" bindtap="checkin">{{exhibition.canCheckinToday ? '今日打卡' : '已打卡'}}</view>
+      </view>
+    </view>
+
+    <view class="museum-stage">
+      <view class="museum-wall"></view>
+      <view class="museum-floor"></view>
+      <block wx:for="{{exhibition.highlighted}}" wx:key="seedId">
+        <view class="pedestal pedestal-{{item.pedestal.size}} {{item.imported ? 'pedestal-imported' : ''}}" style="left: {{item.pedestal.x}}%; top: {{item.pedestal.y}}%;">
+          <view class="pedestal-top"></view>
+          <view class="pedestal-aura" wx:if="{{item.imported}}"></view>
+          <image class="pedestal-flower {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+          <view class="pedestal-name">{{item.name}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="museum-tip">展馆布展不消耗我的花园库存，重点是收藏、晒图和让用户每天回来看看今天的馆藏。</view>
+  </view>
+
+  <view class="card collection-card">
+    <view class="museum-head">
+      <view>
+        <view class="museum-title">稀有收藏墙</view>
+        <view class="museum-desc">抽到了就亮灯，没拿到就继续回来打卡。</view>
+      </view>
+      <view class="ghost-btn mini-btn" bindtap="shareExhibition">晒展馆</view>
+    </view>
+    <view class="collection-grid">
+      <block wx:for="{{exhibition.collectionWall}}" wx:key="id">
+        <view class="collection-item {{item.unlocked ? 'collection-open' : 'collection-locked'}} {{item.imported ? 'collection-imported' : ''}}" data-id="{{item.id}}" bindtap="toggleSeed">
+          <view class="collection-aura" wx:if="{{item.imported}}"></view>
+          <image class="collection-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+          <view class="collection-name">{{item.name}}</view>
+          <view class="collection-meta">{{item.unlocked ? item.rarityName : '未解锁'}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="card set-card">
+    <view class="museum-head">
+      <view>
+        <view class="museum-title">馆藏套系收藏册</view>
+        <view class="museum-desc">像像素游戏图鉴一样，一套一套集。集齐后给热度、积分和奖励券。</view>
+      </view>
+    </view>
+    <block wx:for="{{exhibition.collectionSets}}" wx:key="id">
+      <view class="set-row {{item.completed ? 'set-complete' : ''}}">
+        <view class="set-main">
+          <view class="set-name">{{item.name}}</view>
+          <view class="set-progress">{{item.progressText}} · 热度 +{{item.rewardHeat}} · 积分 +{{item.rewardPoints}}</view>
+          <view class="set-seeds">
+            <block wx:for="{{item.seeds}}" wx:key="id">
+              <view class="set-seed {{item.unlocked ? 'set-seed-open' : ''}} {{item.imported ? 'set-seed-imported' : ''}}">
+                <image class="set-seed-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+              </view>
+            </block>
+          </view>
+        </view>
+        <view class="set-action {{item.claimed ? 'set-claimed' : ''}}" data-id="{{item.id}}" bindtap="claimSetReward">
+          {{item.claimed ? '已领' : item.completed ? '领奖' : '收集中'}}
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="card visit-card">
+    <view class="museum-head">
+      <view>
+        <view class="museum-title">今日访客记录</view>
+        <view class="museum-desc">展馆要有一点“被看见”的感觉，用户才愿意回来。</view>
+      </view>
+      <view class="museum-actions">
+        <view class="ghost-btn mini-btn" bindtap="goGarden">去花田</view>
+        <view class="ghost-btn mini-btn" bindtap="goSpace">去花园</view>
+      </view>
+    </view>
+    <block wx:for="{{exhibition.visitorLogs}}" wx:key="id">
+      <view class="visit-row">
+        <view class="visit-dot"></view>
+        <view class="visit-main">
+          <view class="visit-title">{{item.title}}</view>
+          <view class="visit-desc">{{item.detail}} · {{item.createdAt}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,97 @@
+<view class="page-shell market-page">
+  <view class="market-header">
+    <view>
+      <view class="section-title">鲜花市集</view>
+      <view class="section-subtitle">这里不只是下单入口，还是温室补给站。管理员可按季节上/下架真花，买真花会回活力、掉种子、推进今日委托。</view>
+    </view>
+    <view class="cart-chip" bindtap="goCart">🛒 {{totalCount}}</view>
+  </view>
+
+  <view class="market-boost card" wx:if="{{greenhouse && market}}">
+    <view class="boost-title">温室补给状态</view>
+    <view class="boost-grid">
+      <view class="boost-item">
+        <view class="boost-value">{{greenhouse.energy}} / {{greenhouse.maxEnergy}}</view>
+        <view class="boost-label">当前活力</view>
+      </view>
+      <view class="boost-item">
+        <view class="boost-value">{{market.flowerCoins}}</view>
+        <view class="boost-label">{{market.coinName}}</view>
+      </view>
+      <view class="boost-item">
+        <view class="boost-value">{{dailyMarketCommission ? dailyMarketCommission.progressText : '0/1'}}</view>
+        <view class="boost-label">今日市集委托</view>
+      </view>
+      <view class="boost-item">
+        <view class="boost-value">{{market.discountPreview.summaryText}}</view>
+        <view class="boost-label">本单可抵</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="bourse-panel card" wx:if="{{market}}">
+    <view class="bourse-head">
+      <view>
+        <view class="bourse-title">虚拟花市</view>
+        <view class="bourse-desc">把花田收获卖给系统，攒花晶币抵扣真花订单。</view>
+      </view>
+      <view class="bourse-toggle" bindtap="toggleCoinDiscount">{{market.discountPreview.enabled ? '抵扣开启' : '抵扣关闭'}}</view>
+    </view>
+    <scroll-view scroll-x class="bourse-scroll" show-scrollbar="false">
+      <view class="bourse-row">
+        <block wx:for="{{market.inventory}}" wx:key="seedId">
+          <view class="bourse-card {{item.canSell ? '' : 'bourse-empty'}} {{item.seed.rarity === 'imported' ? 'bourse-imported' : ''}}">
+            <view class="bourse-aura" wx:if="{{item.seed.rarity === 'imported'}}"></view>
+            <image class="bourse-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="bourse-name">{{item.seed.name}}</view>
+            <view class="bourse-meta">{{item.seed.rarityName}} · x{{item.quantity}}</view>
+            <view class="bourse-price">{{item.marketText}}</view>
+            <view class="bourse-btn" data-id="{{item.seedId}}" bindtap="sellFlower">{{item.canSell ? '卖出' : '缺货'}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="trade-log" wx:if="{{market.tradeLogs.length}}">
+      <block wx:for="{{market.tradeLogs}}" wx:key="id">
+        <view class="trade-line">{{item.title}} · {{item.detail}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="search-box card">
+    <text class="search-icon">⌕</text>
+    <input value="{{keyword}}" placeholder="搜索花名、稀有度、补给类型" bindinput="inputKeyword" />
+  </view>
+
+  <scroll-view scroll-x class="category-scroll" show-scrollbar="false">
+    <view class="category-row">
+      <block wx:for="{{categories}}" wx:key="*this">
+        <view class="category-chip {{activeCategory === item ? 'category-active' : ''}}" data-category="{{item}}" bindtap="chooseCategory">{{item}}</view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="product-grid">
+    <view class="empty-state card" wx:if="{{!filteredProducts.length}}">
+      当前分类暂无上架真花，后台可按季节补货或重新上架。
+    </view>
+    <block wx:for="{{filteredProducts}}" wx:key="id">
+      <view class="product-card card">
+        <view class="product-visual" data-id="{{item.id}}" bindtap="goProduct">
+          <image class="product-bouquet" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+        </view>
+        <view class="product-copy" data-id="{{item.id}}" bindtap="goProduct">
+          <view class="product-name">{{item.name}}</view>
+          <view class="product-meta">{{item.category}} · {{item.marketTag}} · 已售 {{item.sales}}</view>
+          <view class="product-desc">{{item.desc}}</view>
+        </view>
+        <view class="product-bottom">
+          <view class="product-price">¥{{item.price}}</view>
+          <view class="primary-btn small-btn" data-id="{{item.id}}" catchtap="addProduct">加购</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="floating-cart" bindtap="goCart">🛒 {{totalCount}}</view>
+</view>

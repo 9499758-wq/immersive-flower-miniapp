@@ -1,0 +1,60 @@
+<view class="page-shell order-page">
+  <view class="section-title">开花下单</view>
+  <view class="section-subtitle">这一步把喜欢的真花变成订单，同时给花田补活力、掉种子。</view>
+
+  <view class="info-card card">
+    <view class="info-title">收货地址</view>
+    <view class="info-text">{{address}}</view>
+  </view>
+
+  <view class="info-card card">
+    <view class="info-title">配送时间</view>
+    <view class="info-text">{{shippingTime}}</view>
+  </view>
+
+  <view class="info-card reward-info card">
+    <view class="info-title">下单后温室奖励</view>
+    <view class="reward-row">
+      <view class="reward-pill">活力 +{{projectedEnergyReward}}</view>
+      <view class="reward-pill">{{projectedSeedReward}}种子掉落</view>
+      <view class="reward-pill">会员积分返还</view>
+    </view>
+  </view>
+
+  <view class="info-card coin-order-card card" wx:if="{{market}}">
+    <view class="coin-order-head">
+      <view>
+        <view class="info-title">花晶币抵扣</view>
+        <view class="info-text">{{market.flowerCoins}} {{market.coinName}} · {{market.rateText}}</view>
+      </view>
+      <view class="reward-pill" bindtap="toggleCoinDiscount">{{market.discountPreview.enabled ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="reward-row">
+      <view class="reward-pill">抵扣 ¥{{coinDiscount}}</view>
+      <view class="reward-pill">消耗 {{coinCost}} {{market.coinName}}</view>
+      <view class="reward-pill">最高 {{market.discountCapRate}}%</view>
+    </view>
+  </view>
+
+  <view class="order-list">
+    <block wx:for="{{cart}}" wx:key="id">
+      <view class="order-item card">
+        <image class="order-thumb" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+        <view>
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-meta">x{{item.quantity}} · {{item.category}}</view>
+        </view>
+        <view class="item-price">¥{{item.price * item.quantity}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="submit-bar card">
+    <view>
+      <view class="summary-label">应付金额</view>
+      <view class="summary-value">¥{{payableAmount}}</view>
+      <view class="summary-label" wx:if="{{coinDiscount > 0}}">原价 ¥{{totalAmount}} · 已抵 ¥{{coinDiscount}}</view>
+    </view>
+    <view class="primary-btn" bindtap="submitOrder">提交订单</view>
+  </view>
+</view>

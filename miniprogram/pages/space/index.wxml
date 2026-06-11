@@ -1,0 +1,190 @@
+<view class="page-shell space-page" wx:if="{{displayGarden && greenhouse}}">
+  <view class="space-hero card">
+    <image class="space-hero-bg" src="/images/pixel/greenhouse-pixel.png" mode="aspectFill"></image>
+    <view class="space-hero-shade"></view>
+    <view class="space-hero-copy">
+      <view class="hero-kicker">My Bloom Garden</view>
+      <view class="hero-title">我的花园</view>
+      <view class="hero-desc">把你在花田里收的花，摆成自己的图案、作品和榜单名次。这里才是收获之后继续沉迷的地方。</view>
+    </view>
+    <view class="space-hero-side">
+      <view class="hero-stat">
+        <view class="hero-stat-value">{{displayGarden.layoutCount}}</view>
+        <view class="hero-stat-label">已摆花朵</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-stat-value">{{displayGarden.inventoryCount}}</view>
+        <view class="hero-stat-label">库存花朵</view>
+      </view>
+      <view class="hero-stat" bindtap="goCart">
+        <view class="hero-stat-value">{{totalCount}}</view>
+        <view class="hero-stat-label">购物车</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="space-header">
+    <view>
+      <view class="section-title">花园作品主控台</view>
+      <view class="section-subtitle">花田负责种，花园负责摆、晒、投票、冲榜。Top3 后面就能接真花奖励。</view>
+    </view>
+    <view class="cart-chip" bindtap="goGarden">回花田</view>
+  </view>
+
+  <view class="space-loop card">
+    <view class="loop-pixel">
+      <image src="/images/pixel/reward-coupon.png" mode="aspectFit"></image>
+    </view>
+    <view class="loop-copy">
+      <view class="loop-title">收获花不会浪费</view>
+      <view class="loop-desc">每次在花田收获的花，都会进入这里的库存。摆作品、晒图、参赛，会推动分享和投票。</view>
+      <view class="loop-mini">温室活力 {{greenhouse.energy}}/{{greenhouse.maxEnergy}} · 分享 {{displayGarden.shareCount}} 次 · 投票 {{displayGarden.voteCount}} 次</view>
+    </view>
+    <view class="loop-btn" bindtap="goMarket">去补货</view>
+    <view class="loop-btn exhibition-loop-btn" bindtap="goExhibition">进展馆</view>
+  </view>
+
+  <view class="action-flash" wx:if="{{actionText}}">{{actionText}}</view>
+
+  <view class="garden-stage-card card">
+    <view class="stage-head">
+      <view>
+        <view class="stage-kicker">Share Stage</view>
+        <view class="stage-title">{{displayGarden.title}}</view>
+      </view>
+      <view class="stage-head-actions">
+        <view class="stage-chip">{{shareMode ? '晒图模式' : '编辑模式'}}</view>
+        <view class="ghost-btn mini-btn" bindtap="toggleShareMode">{{shareMode ? '退出截图' : '截图模式'}}</view>
+      </view>
+    </view>
+
+    <view class="garden-stage {{shareMode ? 'share-mode' : ''}}" bindtap="placeAtStage">
+      <view class="stage-sky"></view>
+      <view class="stage-bush bush-a"></view>
+      <view class="stage-bush bush-b"></view>
+      <view class="stage-bush bush-c"></view>
+      <view class="stage-firefly firefly-one"></view>
+      <view class="stage-firefly firefly-two"></view>
+      <view class="stage-firefly firefly-three"></view>
+      <block wx:for="{{displayGarden.cells}}" wx:key="id">
+        <view class="garden-cell {{!shareMode ? 'cell-visible' : ''}}" style="left: {{item.x}}%; top: {{item.y}}%;" data-index="{{index}}" catchtap="placeAtCell"></view>
+      </block>
+      <block wx:for="{{placements}}" wx:key="uid">
+        <view class="placed-flower" style="left: {{item.x}}%; top: {{item.y}}%; z-index: {{item.z}};" data-uid="{{item.uid}}" catchtap="removePlaced">
+          <image class="placed-sprite" src="{{item.sprite}}" mode="aspectFit"></image>
+        </view>
+      </block>
+      <view class="stage-guide" wx:if="{{!shareMode}}">点舞台任意位置摆花，点花朵收回库存</view>
+      <view class="share-watermark" wx:if="{{shareMode}}">{{displayGarden.title}} · 欢迎投票</view>
+    </view>
+
+    <view class="stage-desc">点击下方库存花，再点舞台网格就能摆进去。截图模式会隐藏网格，方便直接晒朋友圈。</view>
+  </view>
+
+  <view class="inventory-panel card">
+    <view class="panel-head">
+      <view>
+        <view class="panel-kicker">Harvest Inventory</view>
+        <view class="panel-title">收获花库存</view>
+      </view>
+      <view class="panel-tip">点库存，再点花园网格</view>
+    </view>
+    <scroll-view scroll-x class="inventory-scroll" show-scrollbar="false">
+      <view class="inventory-row">
+        <block wx:for="{{inventory}}" wx:key="seedId">
+          <view class="inventory-card {{selectedSeedId === item.seedId ? 'inventory-active' : ''}} {{item.canPlace ? '' : 'inventory-empty'}} {{item.rarity === 'imported' ? 'inventory-imported' : ''}}" data-id="{{item.seedId}}" bindtap="chooseInventory">
+            <image class="inventory-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="inventory-name">{{item.name}}</view>
+            <view class="inventory-meta">{{item.rarityName}} · {{item.motionName}}</view>
+            <view class="inventory-stock">x{{item.quantity}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="inventory-actions">
+      <view class="ghost-btn mini-btn" bindtap="quickPlace">快速摆一朵</view>
+      <view class="danger-btn mini-btn" bindtap="clearGarden">清空花园</view>
+    </view>
+  </view>
+
+  <view class="pattern-panel card">
+    <view class="panel-head">
+      <view>
+        <view class="panel-kicker">Pattern Lab</view>
+        <view class="panel-title">一键生成花园图案</view>
+      </view>
+      <view class="panel-tip">模板会消耗库存花</view>
+    </view>
+    <scroll-view scroll-x class="pattern-scroll" show-scrollbar="false">
+      <view class="pattern-row">
+        <block wx:for="{{patterns}}" wx:key="id">
+          <view class="pattern-card" data-id="{{item.id}}" bindtap="applyPattern">
+            <view class="pattern-map">
+              <block wx:for="{{item.placements}}" wx:for-item="dot" wx:key="x">
+                <view class="pattern-dot" style="left: {{dot.x}}%; top: {{dot.y}}%;"></view>
+              </block>
+            </view>
+            <view class="pattern-title">{{item.name}}</view>
+            <view class="pattern-desc">{{item.desc}}</view>
+            <view class="pattern-reward">{{item.rewardHint}} · 库存 {{item.readyCount}}/{{item.requiredCount}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="work-panel card">
+    <view class="panel-head">
+      <view>
+        <view class="panel-kicker">Work & Share</view>
+        <view class="panel-title">作品与参赛</view>
+      </view>
+      <view class="panel-tip">保存作品再开放投票</view>
+    </view>
+    <view class="work-actions">
+      <view class="ghost-btn" bindtap="saveWork">保存作品</view>
+      <view class="primary-btn" bindtap="submitWork">发布参赛</view>
+      <view class="ghost-btn" bindtap="shareGarden">晒朋友圈</view>
+      <view class="ghost-btn" bindtap="goExhibition">送去展馆</view>
+    </view>
+    <view class="saved-list">
+      <view class="empty-work card" wx:if="{{!savedWorks.length}}">还没有作品，先摆出第一张花园图案。</view>
+      <block wx:for="{{savedWorks}}" wx:key="id">
+        <view class="saved-card">
+          <view>
+            <view class="saved-title">{{item.title}}</view>
+            <view class="saved-meta">{{item.layoutCount}} 朵花 · {{item.votes}} 票 · {{item.createdAt}}</view>
+          </view>
+          <view class="saved-badge">{{item.submitted ? '已参赛' : '草稿'}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="leaderboard card">
+    <view class="panel-head">
+      <view>
+        <view class="panel-kicker">Bloom Ranking</view>
+        <view class="panel-title">花园排行榜</view>
+      </view>
+      <view class="panel-tip">Top3 可配真花奖励</view>
+    </view>
+    <view class="leaderboard-list">
+      <block wx:for="{{leaderboard}}" wx:key="id">
+        <view class="rank-card {{item.topPrize ? 'rank-top' : ''}}">
+          <view class="rank-left">
+            <view class="rank-index">#{{item.rank}}</view>
+            <view>
+              <view class="rank-title">{{item.title}}</view>
+              <view class="rank-meta">{{item.nickname}} · {{item.layoutCount}} 朵花 · {{item.prize}}</view>
+            </view>
+          </view>
+          <view class="rank-right">
+            <view class="rank-votes">{{item.votes}} 票</view>
+            <view class="rank-btn {{item.isMine ? 'rank-mine' : ''}}" data-id="{{item.id}}" bindtap="voteEntry">{{item.isMine ? '冲榜' : '投票'}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

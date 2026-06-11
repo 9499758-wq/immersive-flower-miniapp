@@ -1,0 +1,328 @@
+page {
+  background: #223220;
+  color: #2e2a27;
+  font-family: "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+button {
+  background: initial;
+}
+
+button::after {
+  border: none;
+}
+
+.page-shell {
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.section-title {
+  color: #2b2418;
+  font-size: 38rpx;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.section-subtitle {
+  margin-top: 12rpx;
+  color: #705f49;
+  font-size: 24rpx;
+  line-height: 1.7;
+}
+
+.card {
+  border: 4rpx solid #2b2418;
+  border-radius: 10rpx;
+  background: #f8ebcc;
+  box-shadow:
+    0 0 0 4rpx rgba(255, 236, 185, 0.18) inset,
+    0 10rpx 0 rgba(43, 36, 24, 0.22);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10rpx 18rpx;
+  border: 3rpx solid #2b2418;
+  border-radius: 0;
+  background: #e0b852;
+  color: #2b2418;
+  font-size: 22rpx;
+  font-weight: 900;
+}
+
+.primary-btn,
+.ghost-btn,
+.danger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 78rpx;
+  padding: 0 28rpx;
+  border: 3rpx solid #2b2418;
+  border-radius: 0;
+  font-size: 27rpx;
+  font-weight: 900;
+  white-space: nowrap;
+  box-sizing: border-box;
+  box-shadow: 0 8rpx 0 rgba(43, 36, 24, 0.18);
+}
+
+.primary-btn {
+  background: #739554;
+  color: #fff6de;
+}
+
+.ghost-btn {
+  background: #f8ebcc;
+  color: #2b2418;
+}
+
+.danger-btn {
+  background: #b85e46;
+  color: #fff6de;
+}
+
+.floating-cart {
+  position: fixed;
+  right: 24rpx;
+  bottom: 132rpx;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 94rpx;
+  height: 74rpx;
+  padding: 0 22rpx;
+  border: 3rpx solid #2b2418;
+  border-radius: 0;
+  background: #2f3d24;
+  color: #fff6de;
+  font-size: 25rpx;
+  font-weight: 900;
+  box-shadow:
+    0 0 0 3rpx rgba(255, 236, 185, 0.12) inset,
+    0 10rpx 0 rgba(43, 36, 24, 0.22);
+}
+
+.anim-sun-sway { animation: sun-sway 2.5s ease-in-out infinite; }
+.anim-carnation-pop { animation: carnation-pop 2.2s ease-in-out infinite; }
+.anim-rose-breath { animation: rose-breath 2.6s ease-in-out infinite; }
+.anim-lily-lantern { animation: lily-lantern 3s ease-in-out infinite; }
+.anim-tulip-waltz { animation: tulip-waltz 2.7s ease-in-out infinite; }
+.anim-hydrangea-mist { animation: hydrangea-mist 3.1s ease-in-out infinite; }
+.anim-strelitzia-flare { animation: strelitzia-flare 2.4s ease-in-out infinite; }
+.anim-moonbasket-glow { animation: moonbasket-glow 2.8s ease-in-out infinite; }
+.anim-crown-pulse { animation: crown-pulse 2.1s ease-in-out infinite; }
+.anim-ember-sway { animation: ember-sway 2.3s ease-in-out infinite; }
+.anim-spark-pop { animation: spark-pop 1.9s ease-in-out infinite; }
+.anim-orchid-glow { animation: orchid-glow 2.7s ease-in-out infinite; }
+.anim-velvet-spiral { animation: velvet-spiral 2.7s ease-in-out infinite; }
+.anim-orchid-arc { animation: orchid-arc 2.8s ease-in-out infinite; }
+.anim-night-blink { animation: night-blink 2.1s ease-in-out infinite; }
+.anim-calla-sweep { animation: calla-sweep 2.6s ease-in-out infinite; }
+.anim-peony-bloom { animation: peony-bloom 2.9s ease-in-out infinite; }
+.anim-layer-spin { animation: layer-spin 3s ease-in-out infinite; }
+.anim-paw-flick { animation: paw-flick 2.2s ease-in-out infinite; }
+.anim-ice-spark { animation: ice-spark 2.4s ease-in-out infinite; }
+.anim-daisy-hop { animation: daisy-hop 2s ease-in-out infinite; }
+.anim-lisianthus-soft { animation: lisianthus-soft 2.8s ease-in-out infinite; }
+.anim-bell-chime { animation: bell-chime 2.2s ease-in-out infinite; }
+.anim-starry-twinkle { animation: starry-twinkle 1.8s steps(2, end) infinite; }
+.anim-lavender-wave { animation: lavender-wave 2.7s ease-in-out infinite; }
+.anim-pinwheel-turn { animation: pinwheel-turn 3.2s ease-in-out infinite; }
+.anim-wax-sparkle { animation: wax-sparkle 2.1s ease-in-out infinite; }
+.anim-lace-float { animation: lace-float 3s ease-in-out infinite; }
+.anim-trumpet-open { animation: trumpet-open 2.4s ease-in-out infinite; }
+.anim-checker-swing { animation: checker-swing 2.5s ease-in-out infinite; }
+.anim-pieris-rain { animation: pieris-rain 2.8s ease-in-out infinite; }
+.anim-water-ripple { animation: water-ripple 2.6s ease-in-out infinite; }
+.anim-cocoa-pulse { animation: cocoa-pulse 2.2s ease-in-out infinite; }
+.anim-flame-curl { animation: flame-curl 1.9s ease-in-out infinite; }
+.anim-silk-curl { animation: silk-curl 2.1s ease-in-out infinite; }
+.anim-iris-veil { animation: iris-veil 2.9s ease-in-out infinite; }
+
+@keyframes sun-sway {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5rpx) rotate(3deg); }
+}
+
+@keyframes carnation-pop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  42% { transform: translateY(-4rpx) scale(1.05); }
+}
+
+@keyframes rose-breath {
+  0%, 100% { transform: scale(1); filter: saturate(1); }
+  50% { transform: scale(1.045); filter: saturate(1.18); }
+}
+
+@keyframes lily-lantern {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 0 rgba(255, 242, 181, 0)); }
+  50% { transform: translateY(-5rpx); filter: drop-shadow(0 0 10rpx rgba(255, 242, 181, 0.65)); }
+}
+
+@keyframes tulip-waltz {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-4rpx); }
+}
+
+@keyframes hydrangea-mist {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.94; }
+  50% { transform: translate(3rpx, -5rpx) scale(1.04); opacity: 1; }
+}
+
+@keyframes strelitzia-flare {
+  0%, 100% { transform: translateY(0) skewX(0deg); }
+  50% { transform: translateY(-6rpx) skewX(-4deg); }
+}
+
+@keyframes moonbasket-glow {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 4rpx rgba(183, 167, 215, 0.35)); }
+  50% { transform: translateY(-5rpx); filter: drop-shadow(0 0 16rpx rgba(223, 213, 255, 0.88)); }
+}
+
+@keyframes crown-pulse {
+  0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 6rpx rgba(224, 184, 82, 0.35)); }
+  50% { transform: scale(1.09) translateY(-7rpx); filter: drop-shadow(0 0 18rpx rgba(224, 184, 82, 0.92)); }
+}
+
+@keyframes ember-sway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); filter: saturate(1); }
+  50% { transform: rotate(5deg) translateY(-6rpx); filter: saturate(1.28) drop-shadow(0 0 12rpx rgba(233, 164, 76, 0.7)); }
+}
+
+@keyframes spark-pop {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  35% { transform: scale(1.08) rotate(-4deg); }
+  68% { transform: scale(0.98) rotate(4deg); }
+}
+
+@keyframes orchid-glow {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6rpx rgba(189, 134, 217, 0.4)); }
+  50% { transform: translateY(-5rpx) scale(1.06); filter: drop-shadow(0 0 18rpx rgba(221, 185, 246, 0.9)); }
+}
+
+@keyframes velvet-spiral {
+  0%, 100% { transform: rotate(-2deg) scale(1); filter: saturate(1); }
+  50% { transform: rotate(4deg) scale(1.06); filter: saturate(1.25) drop-shadow(0 0 14rpx rgba(184, 63, 87, 0.6)); }
+}
+
+@keyframes orchid-arc {
+  0%, 100% { transform: translateX(0) rotate(-2deg); }
+  50% { transform: translateX(4rpx) rotate(5deg); }
+}
+
+@keyframes night-blink {
+  0%, 100% { transform: translateY(0); filter: brightness(1); }
+  50% { transform: translateY(-5rpx); filter: brightness(1.28) drop-shadow(0 0 12rpx rgba(122, 111, 199, 0.75)); }
+}
+
+@keyframes calla-sweep {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-5rpx); }
+}
+
+@keyframes peony-bloom {
+  0%, 100% { transform: scale(1); filter: saturate(1); }
+  50% { transform: scale(1.08); filter: saturate(1.18) drop-shadow(0 0 14rpx rgba(231, 150, 166, 0.65)); }
+}
+
+@keyframes layer-spin {
+  0%, 100% { transform: rotate(-2deg) scale(1); }
+  50% { transform: rotate(5deg) scale(1.05); }
+}
+
+@keyframes paw-flick {
+  0%, 100% { transform: skewX(0deg) translateY(0); }
+  40% { transform: skewX(-5deg) translateY(-6rpx); }
+  70% { transform: skewX(4deg) translateY(-2rpx); }
+}
+
+@keyframes ice-spark {
+  0%, 100% { transform: translateY(0); filter: drop-shadow(0 0 4rpx rgba(111, 143, 201, 0.3)); }
+  50% { transform: translateY(-6rpx); filter: drop-shadow(0 0 16rpx rgba(184, 212, 255, 0.92)); }
+}
+
+@keyframes daisy-hop {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  45% { transform: translateY(-5rpx) rotate(3deg); }
+}
+
+@keyframes lisianthus-soft {
+  0%, 100% { transform: scale(1) translateY(0); filter: saturate(1); }
+  50% { transform: scale(1.045) translateY(-4rpx); filter: saturate(1.14); }
+}
+
+@keyframes bell-chime {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  30% { transform: rotate(4deg) translateY(-3rpx); }
+  62% { transform: rotate(-1deg) translateY(-5rpx); }
+}
+
+@keyframes starry-twinkle {
+  0%, 100% { transform: translateY(0); filter: brightness(1); }
+  50% { transform: translateY(-3rpx); filter: brightness(1.25) drop-shadow(0 0 8rpx rgba(255, 244, 210, 0.8)); }
+}
+
+@keyframes lavender-wave {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(5deg) translateY(-4rpx); }
+}
+
+@keyframes pinwheel-turn {
+  0%, 100% { transform: rotate(-2deg) scale(1); filter: drop-shadow(0 0 5rpx rgba(116, 134, 214, 0.28)); }
+  50% { transform: rotate(6deg) scale(1.05); filter: drop-shadow(0 0 14rpx rgba(160, 181, 255, 0.75)); }
+}
+
+@keyframes wax-sparkle {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.05); filter: brightness(1.18) drop-shadow(0 0 12rpx rgba(255, 190, 210, 0.75)); }
+}
+
+@keyframes lace-float {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.96; }
+  50% { transform: translate(3rpx, -6rpx) scale(1.04); opacity: 1; }
+}
+
+@keyframes trumpet-open {
+  0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 6rpx rgba(215, 73, 69, 0.35)); }
+  50% { transform: scale(1.08) translateY(-6rpx); filter: drop-shadow(0 0 18rpx rgba(255, 150, 120, 0.86)); }
+}
+
+@keyframes checker-swing {
+  0%, 100% { transform: rotate(-5deg) translateY(0); filter: saturate(1); }
+  50% { transform: rotate(4deg) translateY(-5rpx); filter: saturate(1.2) drop-shadow(0 0 12rpx rgba(214, 176, 111, 0.72)); }
+}
+
+@keyframes pieris-rain {
+  0%, 100% { transform: translateY(0) rotate(-1deg); filter: brightness(1); }
+  50% { transform: translateY(5rpx) rotate(2deg); filter: brightness(1.18) drop-shadow(0 0 12rpx rgba(246, 214, 218, 0.82)); }
+}
+
+@keyframes water-ripple {
+  0%, 100% { transform: translateY(0) scaleX(1); filter: drop-shadow(0 0 6rpx rgba(130, 212, 205, 0.35)); }
+  50% { transform: translateY(-4rpx) scaleX(1.06); filter: drop-shadow(0 0 16rpx rgba(170, 235, 255, 0.78)); }
+}
+
+@keyframes cocoa-pulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.07); filter: brightness(1.18) drop-shadow(0 0 12rpx rgba(151, 78, 70, 0.8)); }
+}
+
+@keyframes flame-curl {
+  0%, 100% { transform: skewX(0deg) translateY(0); filter: drop-shadow(0 0 6rpx rgba(239, 90, 54, 0.42)); }
+  38% { transform: skewX(-5deg) translateY(-6rpx); filter: drop-shadow(0 0 18rpx rgba(255, 190, 72, 0.9)); }
+  72% { transform: skewX(4deg) translateY(-2rpx); filter: drop-shadow(0 0 14rpx rgba(239, 90, 54, 0.72)); }
+}
+
+@keyframes silk-curl {
+  0%, 100% { transform: rotate(-3deg) scale(1); filter: saturate(1); }
+  50% { transform: rotate(5deg) scale(1.06); filter: saturate(1.22) drop-shadow(0 0 14rpx rgba(255, 200, 110, 0.78)); }
+}
+
+@keyframes iris-veil {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 6rpx rgba(92, 70, 150, 0.45)); }
+  50% { transform: translateY(-5rpx) scale(1.055); filter: drop-shadow(0 0 18rpx rgba(178, 140, 255, 0.9)); }
+}

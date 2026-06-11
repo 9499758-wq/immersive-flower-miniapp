@@ -1,0 +1,69 @@
+<view class="page-shell cart-page">
+  <view class="section-title">花艺收纳箱</view>
+  <view class="section-subtitle">真实花束会暂存在这里。提交订单后，温室会恢复活力并掉落新的花种。</view>
+
+  <view class="cart-bonus card" wx:if="{{greenhouse}}">
+    <view class="bonus-title">本次结算补给</view>
+    <view class="bonus-row">
+      <view class="bonus-item">
+        <view class="bonus-value">+活力</view>
+        <view class="bonus-label">真实下单自动恢复</view>
+      </view>
+      <view class="bonus-item">
+        <view class="bonus-value">掉花种</view>
+        <view class="bonus-label">金额越高，种子越好</view>
+      </view>
+      <view class="bonus-item">
+        <view class="bonus-value">{{greenhouse.energy}}/{{greenhouse.maxEnergy}}</view>
+        <view class="bonus-label">当前温室活力</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="coin-card card" wx:if="{{market}}">
+    <view class="coin-head">
+      <view>
+        <view class="bonus-title">花晶币折扣</view>
+        <view class="bonus-label">{{market.flowerCoins}} {{market.coinName}} · {{market.rateText}}</view>
+      </view>
+      <view class="coin-toggle" bindtap="toggleCoinDiscount">{{market.discountPreview.enabled ? '已开启' : '已关闭'}}</view>
+    </view>
+    <view class="coin-line">本单可抵扣 ¥{{coinDiscount}}，消耗 {{coinCost}} {{market.coinName}}</view>
+  </view>
+
+  <view wx:if="{{cart.length}}" class="cart-list">
+    <block wx:for="{{cart}}" wx:key="id">
+      <view class="cart-card card">
+        <view class="cart-art">
+          <image class="cart-art-img" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+        </view>
+        <view class="cart-main">
+          <view class="cart-name">{{item.name}}</view>
+          <view class="cart-meta">{{item.category}} · ¥{{item.price}}</view>
+          <view class="qty-row">
+            <view class="qty-btn" data-id="{{item.id}}" data-delta="-1" bindtap="changeQty">-</view>
+            <view class="qty-num">{{item.quantity}}</view>
+            <view class="qty-btn" data-id="{{item.id}}" data-delta="1" bindtap="changeQty">+</view>
+            <view class="remove" data-id="{{item.id}}" bindtap="removeItem">删除</view>
+          </view>
+        </view>
+        <view class="cart-price">¥{{item.price * item.quantity}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:else class="empty-card card">
+    <view class="empty-title">收纳箱还是空的</view>
+    <view class="empty-desc">先去鲜花市集选一束真花，购买后还能给花田补活力。</view>
+    <view class="primary-btn empty-btn" bindtap="goMarket">去逛市集</view>
+  </view>
+
+  <view class="summary-bar card">
+    <view>
+      <view class="summary-label">共 {{totalCount}} 件</view>
+      <view class="summary-value">¥{{payableAmount}}</view>
+      <view class="summary-discount" wx:if="{{coinDiscount > 0}}">已抵 ¥{{coinDiscount}}</view>
+    </view>
+    <view class="primary-btn" bindtap="goOrder">去结算</view>
+  </view>
+</view>

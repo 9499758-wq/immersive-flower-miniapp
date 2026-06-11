@@ -1,0 +1,240 @@
+<view class="page-shell admin-page" wx:if="{{dashboard && user && level}}">
+  <view class="admin-hero">
+    <image class="admin-hero-bg" src="/images/pixel/greenhouse-pixel.png" mode="aspectFill"></image>
+    <view class="admin-hero-shade"></view>
+    <view class="hero-copy">
+      <view class="eyebrow">Greenhouse Keeper</view>
+      <view class="hero-title">温室经营小屋</view>
+      <view class="hero-desc">像经营游戏一样照看库存、订单、会员和花田反馈。</view>
+    </view>
+    <view class="hero-orbit">
+      <image class="hero-bouquet" src="/images/pixel/hut-admin.png" mode="aspectFit"></image>
+      <image class="hero-tool tool-a" src="/images/pixel/tool-water.png" mode="aspectFit"></image>
+      <image class="hero-tool tool-b" src="/images/pixel/reward-coupon.png" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <view class="metric-grid">
+    <block wx:for="{{dashboard.metrics}}" wx:key="key">
+      <view class="metric-tile">
+        <view class="metric-label">{{item.label}}</view>
+        <view class="metric-value">{{item.value}}</view>
+        <view class="metric-note">{{item.note}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="ops-band rare-admin" wx:if="{{dashboard.rareLottery}}">
+    <view class="contest-head">
+      <view>
+        <view class="band-title">进口稀有花材池</view>
+        <view class="band-subtitle">帝王花、班克木、针垫花、蝴蝶兰只通过每日开园抽取，命中后进入种子袋和我的花园库存。</view>
+      </view>
+      <view class="contest-chip">{{dashboard.rareLottery.enabled ? '抽取中' : '已暂停'}}</view>
+    </view>
+    <view class="rare-admin-stats">
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">{{dashboard.rareLottery.effectiveRate}}%</view>
+        <view class="rare-stat-label">今日概率</view>
+      </view>
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">{{dashboard.rareLottery.totalWins}}</view>
+        <view class="rare-stat-label">累计命中</view>
+      </view>
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">{{dashboard.rareLottery.streakMisses}}</view>
+        <view class="rare-stat-label">保底进度</view>
+      </view>
+    </view>
+    <view class="rare-admin-actions">
+      <view class="line-btn dark-btn" bindtap="toggleRareEnabled">{{dashboard.rareLottery.enabled ? '暂停奖池' : '开启奖池'}}</view>
+      <view class="line-btn" data-rate="18" bindtap="setRareRate">18%</view>
+      <view class="line-btn" data-rate="36" bindtap="setRareRate">36%</view>
+      <view class="line-btn" data-rate="60" bindtap="setRareRate">60%</view>
+      <view class="line-btn rare-test-btn" bindtap="triggerRareTest">测试发放</view>
+    </view>
+    <block wx:for="{{dashboard.rareLottery.pool}}" wx:key="id">
+      <view class="rare-admin-row {{item.active ? '' : 'rare-admin-off'}}">
+        <view class="rare-admin-aura"></view>
+        <image class="rare-admin-sprite {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+        <view class="rare-admin-main">
+          <view class="rare-admin-name">{{item.name}}</view>
+          <view class="rare-admin-meta">{{item.source}} · 权重 {{item.weight}} · 种子 {{item.bagQuantity}} · 花园 {{item.gardenQuantity}}</view>
+        </view>
+        <view class="stock-action" data-id="{{item.id}}" bindtap="toggleRareSeed">{{item.active ? '停用' : '启用'}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="ops-band rare-admin" wx:if="{{dashboard.market}}">
+    <view class="contest-head">
+      <view>
+        <view class="band-title">花晶币经济循环</view>
+        <view class="band-subtitle">收获花卖到虚拟花市，换花晶币，再在真花订单中抵扣。</view>
+      </view>
+      <view class="contest-chip">{{dashboard.market.flowerCoins}} {{dashboard.market.coinName}}</view>
+    </view>
+    <view class="rare-admin-stats">
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">{{dashboard.market.rateText}}</view>
+        <view class="rare-stat-label">兑换比例</view>
+      </view>
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">¥{{dashboard.market.discountPreview.coinDiscount}}</view>
+        <view class="rare-stat-label">购物车可抵</view>
+      </view>
+      <view class="rare-admin-stat">
+        <view class="rare-stat-value">{{dashboard.market.inventory.length}}</view>
+        <view class="rare-stat-label">可卖花材</view>
+      </view>
+    </view>
+    <block wx:for="{{dashboard.market.tradeLogs}}" wx:key="id">
+      <view class="rare-admin-row">
+        <view class="rare-admin-main">
+          <view class="rare-admin-name">{{item.title}}</view>
+          <view class="rare-admin-meta">{{item.detail}} · {{item.createdAt}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="ops-band garden-contest">
+    <view class="contest-head">
+      <view>
+        <view class="band-title">花园榜单运营</view>
+        <view class="band-subtitle">用户愿意分享后进入投票池，Top3 可直接生成待寄送真花奖励。</view>
+      </view>
+      <view class="contest-chip">Top3 真花候选</view>
+    </view>
+    <view class="empty-state" wx:if="{{!dashboard.leaderboard.length}}">暂无花园作品参赛，先去我的花园发布作品。</view>
+    <block wx:for="{{dashboard.leaderboard}}" wx:key="id">
+      <view class="contest-row {{item.topPrize ? 'contest-top' : ''}}">
+        <view class="contest-rank">#{{item.rank}}</view>
+        <view class="contest-main">
+          <view class="contest-title">{{item.title}}</view>
+          <view class="contest-meta">{{item.nickname}} · {{item.layoutCount}} 朵花 · {{item.votes}} 票 · {{item.topPrize ? '真花候选' : '继续拉票'}}</view>
+        </view>
+        <view class="contest-action {{item.prizeGranted ? 'contest-done' : ''}}" data-id="{{item.id}}" bindtap="grantGardenPrize">
+          {{item.prizeGranted ? '已派奖' : item.topPrize ? '发真花' : '观察'}}
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="ops-band">
+    <view class="band-title">今日预警</view>
+    <view class="band-subtitle">库存低于 {{dashboard.lowStockThreshold}} 束自动进入巡检池</view>
+    <view class="empty-state" wx:if="{{!dashboard.lowStockProducts.length}}">当前没有低库存花材。</view>
+    <block wx:for="{{dashboard.lowStockProducts}}" wx:key="id">
+      <view class="stock-row">
+        <image class="stock-cover" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+        <view class="stock-main">
+          <view class="stock-name">{{item.name}}</view>
+          <view class="stock-meta">{{item.category}} · 库存 {{item.stock}} 束 · 已售 {{item.sales}}</view>
+        </view>
+        <view class="stock-action" data-id="{{item.id}}" bindtap="restockProduct">补货</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <view class="section-kicker">Market Shelf</view>
+      <view class="section-title-dark">市集商品运营</view>
+    </view>
+    <view class="mini-action" bindtap="goMarket">看市集</view>
+  </view>
+  <scroll-view scroll-x class="shelf-scroll" show-scrollbar="false">
+    <view class="shelf-row">
+      <block wx:for="{{dashboard.marketProducts}}" wx:key="id">
+        <view class="shelf-card {{item.active === false ? 'shelf-paused' : ''}}">
+          <view class="status-chip">{{item.active === false ? '已下架' : '市集中'}}</view>
+          <image class="shelf-image" src="/images/immersive/bouquet-{{item.cover}}.png" mode="aspectFit"></image>
+          <view class="shelf-name">{{item.name}}</view>
+          <view class="shelf-meta">{{item.category}} · {{item.marketTag}} · ¥{{item.price}} · 库存 {{item.stock}}</view>
+          <view class="shelf-actions">
+            <view class="line-btn" data-id="{{item.id}}" bindtap="restockProduct">+20</view>
+            <view class="line-btn" data-id="{{item.id}}" data-delta="-10" bindtap="adjustProductPrice">-10</view>
+            <view class="line-btn" data-id="{{item.id}}" data-delta="10" bindtap="adjustProductPrice">+10</view>
+            <view class="line-btn dark-btn" data-id="{{item.id}}" bindtap="toggleProductActive">{{item.active === false ? '上架' : '下架'}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="split-section">
+    <view class="ops-panel">
+      <view class="panel-head">
+        <view>
+          <view class="section-kicker">Member CRM</view>
+          <view class="panel-title">会员管理</view>
+        </view>
+        <view class="mini-action" bindtap="goProfile">会员页</view>
+      </view>
+      <view class="member-strip">
+        <view>
+          <view class="member-name">{{user.nickname}}</view>
+          <view class="member-sub">{{level.name}} · {{memberSnapshot.careRisk}} · {{dashboard.activeCoupons}} 张可用券</view>
+        </view>
+        <view class="member-score">{{level.pointMultiplier}}x</view>
+      </view>
+      <view class="level-bars">
+        <block wx:for="{{dashboard.memberDistribution}}" wx:key="level">
+          <view class="level-bar-row">
+            <view class="level-label">{{item.name}}</view>
+            <view class="level-track"><view class="level-fill" style="width: {{item.count ? 100 : 16}}%;"></view></view>
+            <view class="level-count">{{item.count}}</view>
+          </view>
+        </block>
+      </view>
+      <view class="care-grid">
+        <block wx:for="{{careTemplates}}" wx:key="id">
+          <view class="care-card" data-id="{{item.id}}" bindtap="triggerCare">
+            <view class="care-title">{{item.title}}</view>
+            <view class="care-desc">{{item.desc}}</view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="ops-panel">
+      <view class="panel-head">
+        <view>
+          <view class="section-kicker">Fulfillment</view>
+          <view class="panel-title">订单履约</view>
+        </view>
+        <view class="order-count">{{dashboard.pendingOrders}} 待处理</view>
+      </view>
+      <view class="status-trail">{{statusTrail}}</view>
+      <view class="empty-state dark-empty" wx:if="{{!dashboard.recentOrders.length}}">暂无订单，先从市集提交一笔模拟订单即可测试履约推进。</view>
+      <block wx:for="{{dashboard.recentOrders}}" wx:key="id">
+        <view class="order-row">
+          <view>
+            <view class="order-sn">{{item.orderSn}}</view>
+            <view class="order-meta">¥{{item.totalAmount}} · {{item.items.length}} 件 · {{item.createdAt}}</view>
+          </view>
+          <view class="order-action" data-id="{{item.id}}" bindtap="advanceOrder">{{item.status}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="log-section">
+    <view class="section-head compact-head">
+      <view>
+        <view class="section-kicker">Ops Log</view>
+        <view class="section-title-dark">操作记录</view>
+      </view>
+    </view>
+    <block wx:for="{{dashboard.operationLogs}}" wx:key="id">
+      <view class="log-row log-{{item.tone}}">
+        <view class="log-dot"></view>
+        <view class="log-main">
+          <view class="log-title">{{item.title}}</view>
+          <view class="log-detail">{{item.detail}} · {{item.createdAt}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

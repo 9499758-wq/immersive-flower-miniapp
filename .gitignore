@@ -1,0 +1,16 @@
+.DS_Store
+*.log
+
+# Local WeChat DevTools settings
+project.private.config.json
+
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+release/
+releases/
+
+# Temporary files
+*.tmp
+*.temp

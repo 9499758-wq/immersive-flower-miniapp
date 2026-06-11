@@ -1,0 +1,116 @@
+.order-page {
+  padding: 28rpx 24rpx 150rpx;
+}
+
+.info-card,
+.order-item {
+  margin-top: 18rpx;
+  padding: 24rpx;
+}
+
+.info-title,
+.item-name,
+.summary-value {
+  color: #2d392d;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.info-text,
+.item-meta,
+.summary-label {
+  margin-top: 8rpx;
+  color: #69645c;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.reward-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.reward-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42rpx;
+  padding: 0 12rpx;
+  border: 3rpx solid #2b2418;
+  background: #f0ddb2;
+  color: #2b2418;
+  font-size: 21rpx;
+  font-weight: 900;
+}
+
+.order-list {
+  margin-top: 24rpx;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+
+.order-thumb {
+  flex-shrink: 0;
+  width: 86rpx;
+  height: 104rpx;
+}
+
+.order-item > view:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-price {
+  color: #52684b;
+  font-size: 29rpx;
+  font-weight: 700;
+}
+
+.submit-bar {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  bottom: 34rpx;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 18rpx 22rpx;
+}
+
+.coin-order-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.order-page {
+  background: linear-gradient(180deg, #1f2d1f 0%, #31452b 22%, #d8c39c 100%);
+}
+
+.order-page > .section-title {
+  color: #fff4d2;
+}
+
+.order-page > .section-subtitle {
+  color: rgba(255, 244, 210, 0.74);
+}
+
+.info-card,
+.order-item,
+.submit-bar {
+  border-radius: 10rpx;
+  background: #f8ebcc;
+}
+
+.order-thumb {
+  border: 3rpx solid #2b2418;
+  background: #f0ddb2;
+}

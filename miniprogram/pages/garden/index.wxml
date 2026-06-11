@@ -1,0 +1,827 @@
+<view class="page-shell garden-page" wx:if="{{seed && selectedPlot && greenhouse}}">
+  <view class="pixel-hero">
+    <image class="hero-bg" src="/images/pixel/greenhouse-pixel.png" mode="aspectFill"></image>
+    <view class="hero-overlay"></view>
+    <view class="hero-petal petal-a"></view>
+    <view class="hero-petal petal-b"></view>
+    <view class="hero-petal petal-c"></view>
+    <view class="hero-firefly firefly-a"></view>
+    <view class="hero-firefly firefly-b"></view>
+    <view class="hero-copy">
+      <view class="hero-chip">Living Garden Loop</view>
+      <view class="hero-title">像素温室花田</view>
+      <view class="hero-subtitle">浇水、施肥、收获、掉种子，再把奖励换成真花寄给用户。</view>
+      <view class="hero-bars">
+        <view class="hero-bar-block">
+          <view class="hero-bar-head">
+            <text>温室活力</text>
+            <text>{{greenhouse.energy}} / {{greenhouse.maxEnergy}}</text>
+          </view>
+          <view class="hero-bar-track">
+            <view class="hero-bar-fill energy-fill" style="width: {{energyProgress}}%;"></view>
+          </view>
+        </view>
+        <view class="hero-bar-block">
+          <view class="hero-bar-head">
+            <text>主花成长</text>
+            <text>{{progress}}%</text>
+          </view>
+          <view class="hero-bar-track">
+            <view class="hero-bar-fill growth-fill" style="width: {{progress}}%;"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="hero-stats">
+      <view class="hero-stat">
+        <view class="hero-value">{{greenhouse.streakDays}}</view>
+        <view class="hero-label">连续回园</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-value">{{matureCount}}</view>
+        <view class="hero-label">待收花地</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-value">{{seedCount}}</view>
+        <view class="hero-label">种子库存</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-value">{{greenhouse.unlockedPlotCount}}/{{greenhouse.totalPlotCount}}</view>
+        <view class="hero-label">已开地块</view>
+      </view>
+      <view class="hero-stat">
+        <view class="hero-value">{{greenhouse.flowerCoins}}</view>
+        <view class="hero-label">{{greenhouse.coinName}}</view>
+      </view>
+    </view>
+    <view class="hero-actions">
+      <view class="checkin-btn {{flower.todayChecked ? 'checkin-done' : ''}}" bindtap="checkin">
+        {{flower.todayChecked ? '今日已打卡' : '打卡回活力'}}
+      </view>
+      <view class="market-entry" bindtap="goMarket">买真花补活力</view>
+    </view>
+  </view>
+
+  <view class="flash-banner flash-{{actionFlashTone}}" wx:if="{{actionFlashVisible}}">
+    {{actionFlashText}}
+  </view>
+
+  <view class="level-panel">
+    <view class="level-top">
+      <view>
+        <view class="level-kicker">Lv.{{greenhouse.level.level}}</view>
+        <view class="level-title">{{greenhouse.level.name}}</view>
+        <view class="level-desc">{{greenhouse.level.perk}}</view>
+      </view>
+      <view class="level-xp">{{greenhouse.xpText}}</view>
+    </view>
+    <view class="level-track">
+      <view class="level-fill" style="width: {{greenhouse.levelProgress}}%;"></view>
+    </view>
+    <view class="level-last">{{greenhouse.lastActionText}}</view>
+  </view>
+
+  <view class="loop-board">
+    <view class="loop-head">
+      <view>
+        <view class="loop-kicker">0 充值循环</view>
+        <view class="loop-title">领种 → 种花 → 卖币 → 买地/工具 → 换真花</view>
+      </view>
+      <view class="loop-wallet">{{greenhouse.flowerCoins}} {{greenhouse.coinName}}</view>
+    </view>
+    <scroll-view scroll-x class="loop-scroll" show-scrollbar="false">
+      <view class="loop-row">
+        <block wx:for="{{economyLoop}}" wx:key="id">
+          <view class="loop-card loop-{{item.tone}}" data-target="{{item.target}}" bindtap="jumpLoopStep">
+            <view class="loop-step">{{item.stepText}}</view>
+            <view class="loop-card-title">{{item.title}}</view>
+            <view class="loop-card-value">{{item.value}}</view>
+            <view class="loop-card-desc">{{item.desc}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="daily-command-board">
+    <view class="section-head">
+      <view>
+        <view class="section-title">今日先做这几件事</view>
+        <view class="section-subtitle">把每天回来后的第一分钟变成明确行动：救花、收花、探险、交单、抽稀有、换真花。</view>
+      </view>
+      <view class="section-side">行动 x{{todayActions.length}}</view>
+    </view>
+    <scroll-view scroll-x class="today-action-scroll" show-scrollbar="false">
+      <view class="today-action-row">
+        <block wx:for="{{todayActions}}" wx:key="id">
+          <view class="today-action today-{{item.tone}}" data-id="{{item.id}}" bindtap="runTodayAction">
+            <view class="today-action-mark"></view>
+            <view class="today-action-title">{{item.title}}</view>
+            <view class="today-action-desc">{{item.desc}}</view>
+            <view class="today-action-btn">{{item.cta}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="garden-tabs">
+    <block wx:for="{{sectionTabs}}" wx:key="id">
+      <view class="garden-tab {{activeSection === item.id ? 'garden-tab-active' : ''}}" data-id="{{item.id}}" bindtap="switchSection">
+        <text>{{item.name}}</text>
+        <text class="garden-tab-badge" wx:if="{{item.badge}}">{{item.badge}}</text>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{activeSection === 'daily'}}">
+  <view class="content-block seed-gift-block" wx:if="{{greenhouse.dailySeedGift}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">每日种子袋</view>
+        <view class="section-subtitle">每天打开都有种子，但不保证稀有。地块越少，越要计划先种哪一颗。</view>
+      </view>
+      <view class="section-side">{{greenhouse.dailySeedGift.canClaimToday ? '今日未领' : '已领'}}</view>
+    </view>
+    <view class="seed-gift-card">
+      <view class="seed-gift-main">
+        <view class="seed-gift-title">连续开园 {{greenhouse.dailySeedGift.streakDays}} 天</view>
+        <view class="seed-gift-desc" wx:if="{{greenhouse.dailySeedGift.lastResult}}">{{greenhouse.dailySeedGift.lastResult.message}}</view>
+        <view class="seed-gift-desc" wx:else>{{greenhouse.dailySeedGift.hintText}}</view>
+      </view>
+      <view class="seed-gift-btn {{greenhouse.dailySeedGift.canClaimToday ? '' : 'task-done'}}" bindtap="claimDailySeedGift">{{greenhouse.dailySeedGift.actionText}}</view>
+    </view>
+  </view>
+
+  <view class="content-block" wx:if="{{adventure}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">花灵探险</view>
+        <view class="section-subtitle">像素农场真正让人回来的，是每天有新的随机发现，不是重复点同一个按钮。</view>
+      </view>
+      <view class="section-side">{{adventure.actionPoints}} / {{adventure.maxActionPoints}} 行动力</view>
+    </view>
+    <scroll-view scroll-x class="adventure-scroll" show-scrollbar="false">
+      <view class="adventure-row">
+        <block wx:for="{{adventure.nodes}}" wx:key="id">
+          <view class="adventure-card {{item.cleared ? 'adventure-cleared' : ''}}">
+            <view class="adventure-head">
+              <view>
+                <view class="adventure-name">{{item.route.name}}</view>
+                <view class="adventure-desc">{{item.route.desc}}</view>
+              </view>
+              <view class="adventure-cost">-{{item.route.pointCost}}</view>
+            </view>
+            <view class="adventure-reward">
+              <image class="adventure-reward-icon {{item.reward.animationClass}}" src="{{item.reward.sprite}}" mode="aspectFit"></image>
+              <view>
+                <view class="adventure-reward-name">{{item.reward.title}}</view>
+                <view class="adventure-reward-desc">{{item.danger}}</view>
+              </view>
+            </view>
+            <view class="adventure-flavor">{{item.route.flavor}}</view>
+            <view class="adventure-btn {{item.canExplore ? '' : 'task-done'}}" data-id="{{item.id}}" bindtap="exploreAdventure">{{item.actionText}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="social-log-list" wx:if="{{adventure.logs.length}}">
+      <block wx:for="{{adventure.logs}}" wx:key="id">
+        <view class="social-log social-log-{{item.tone}}">{{item.title}} · {{item.detail}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="content-block" wx:if="{{visitors}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">访客订单</view>
+        <view class="section-subtitle">把你种出来的花真正交付出去，才会有“玩了有意义”的感觉。</view>
+      </view>
+      <view class="section-side">{{visitors.completedToday}} / {{visitors.orders.length}} 已交付</view>
+    </view>
+    <view class="visitor-list">
+      <block wx:for="{{visitors.orders}}" wx:key="id">
+        <view class="visitor-card {{item.fulfilled ? 'visitor-card-done' : ''}}">
+          <view class="visitor-head">
+            <view>
+              <view class="visitor-name">{{item.profile.visitorName}} · {{item.profile.title}}</view>
+              <view class="visitor-desc">{{item.profile.desc}}</view>
+            </view>
+            <view class="visitor-reward">{{item.rewardCoins}} 花晶币</view>
+          </view>
+          <view class="visitor-seed-row">
+            <block wx:for="{{item.requirements}}" wx:key="seedId">
+              <view class="visitor-seed {{item.enough ? 'visitor-seed-ready' : ''}}">
+                <image class="visitor-seed-icon {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+                <view class="visitor-seed-name">{{item.seed.name}}</view>
+                <view class="visitor-seed-stock">{{item.owned}} / {{item.quantity}}</view>
+              </view>
+            </block>
+          </view>
+          <view class="visitor-foot">
+            <view class="visitor-note">{{item.profile.note}}</view>
+            <view class="visitor-btn {{item.canFulfill ? '' : 'task-done'}}" data-id="{{item.id}}" bindtap="fulfillVisitorOrder">{{item.actionText}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="content-block" wx:if="{{seasonBook}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">赛季花历</view>
+        <view class="section-subtitle">专门满足收集癖。每开一种新花、每交一单、每做一个作品，都会推进赛季奖励。</view>
+      </view>
+      <view class="section-side">{{seasonBook.readyCount}} 个待领取</view>
+    </view>
+    <scroll-view scroll-x class="achievement-scroll" show-scrollbar="false">
+      <view class="season-row">
+        <block wx:for="{{seasonBook.milestones}}" wx:key="id">
+          <view class="season-milestone {{item.claimed ? 'season-milestone-done' : ''}}">
+            <view class="season-milestone-title">{{item.title}}</view>
+            <view class="season-milestone-desc">{{item.desc}}</view>
+            <view class="season-milestone-track">
+              <view class="season-milestone-fill" style="width: {{item.progress}}%;"></view>
+            </view>
+            <view class="season-milestone-meta">{{item.statusText}}</view>
+            <view class="season-milestone-reward">+{{item.rewardPoints}} 积分 · +{{item.rewardCoins}} 花晶币</view>
+            <view class="season-milestone-btn {{item.canClaim ? '' : 'task-done'}}" data-id="{{item.id}}" bindtap="claimSeasonMilestone">{{item.claimed ? '已领取' : item.canClaim ? '领取奖励' : '继续收集'}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="content-block" wx:if="{{rareLottery}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">进口稀有花材池</view>
+        <view class="section-subtitle">只有每天打开花园才能抽。抽中后会同时进入种子背包和我的花园库存。</view>
+      </view>
+      <view class="section-side" bindtap="goExhibition">{{rareLottery.effectiveRate}}% · 看展馆</view>
+    </view>
+    <view class="rare-lottery-card">
+      <view class="rare-lottery-main">
+        <view class="rare-lottery-title">{{rareLottery.canDrawToday ? '今日可抽进口花材' : '今天已经抽过'}}</view>
+        <view class="rare-lottery-desc" wx:if="{{rareLottery.lastResult}}">
+          {{rareLottery.lastResult.message}}
+        </view>
+        <view class="rare-lottery-desc" wx:else>
+          连续未命中 {{rareLottery.streakMisses}} 天后会进入保底。
+        </view>
+      </view>
+      <view class="rare-lottery-btn {{!rareLottery.canDrawToday ? 'checkin-done' : ''}}" bindtap="drawRareFlower">
+        {{rareLottery.canDrawToday ? '立即抽取' : '明日再来'}}
+      </view>
+    </view>
+    <scroll-view scroll-x class="seed-scroll" show-scrollbar="false">
+      <view class="seed-row">
+        <block wx:for="{{rareLottery.pool}}" wx:key="id">
+          <view class="seed-card rarity-imported {{item.active ? 'seed-ready' : 'seed-locked'}}">
+            <image class="seed-icon seed-shimmer {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="seed-name">{{item.name}}</view>
+            <view class="seed-meta">{{item.rarityName}} · {{item.motionName}}</view>
+            <view class="seed-stock">种子 x{{item.bagQuantity}} · 花园 x{{item.gardenQuantity}}</view>
+            <view class="seed-action">{{item.obtainText}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-head">
+      <view>
+        <view class="section-title">今日委托</view>
+        <view class="section-subtitle">给用户一个今天必须回来的理由。</view>
+      </view>
+      <view class="section-side">活跃 {{activeCount}} / {{greenhouse.unlockedPlotCount}}</view>
+    </view>
+    <view class="commission-list">
+      <block wx:for="{{greenhouse.commissions}}" wx:key="id">
+        <view class="commission-card {{item.done ? 'commission-done' : ''}}">
+          <view class="commission-main">
+            <view class="commission-title">{{item.title}}</view>
+            <view class="commission-desc">{{item.desc}}</view>
+            <view class="commission-reward">{{item.rewardText}}</view>
+          </view>
+          <view class="commission-action {{item.claimed ? 'claimed' : ''}}" data-id="{{item.id}}" bindtap="claimCommission">
+            {{item.claimed ? '已领' : item.done ? '领取' : item.progressText}}
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+  </view>
+
+  <view wx:if="{{activeSection === 'social'}}">
+  <view class="content-block" wx:if="{{social}}">
+    <view class="section-head">
+      <view>
+        <view class="section-title">好友花园串门</view>
+        <view class="section-subtitle">帮好友浇水除虫可以拿奖励，也可以顺手偷一朵成熟花放进自己的花园。</view>
+      </view>
+      <view class="section-side">{{social.dailyHelpCount}}/{{social.dailyHelpLimit}} 帮忙 · {{social.dailyStealCount}}/{{social.dailyStealLimit}} 偷花</view>
+    </view>
+    <view class="friend-status">
+      <view class="wallet-value">{{social.lastActionText}}</view>
+    </view>
+    <view class="social-season-grid">
+      <view class="season-card leaderboard-card">
+        <view class="season-card-head">
+          <view>
+            <view class="season-title">好友赛季榜</view>
+            <view class="season-desc">互助、偷花、反击和邀请都会涨分</view>
+          </view>
+          <view class="season-chip">{{social.seasonScore}} 分</view>
+        </view>
+        <block wx:for="{{social.leaderboard}}" wx:key="id">
+          <view class="rank-line {{item.isMe ? 'rank-me' : ''}} {{item.topClass}}">
+            <view class="rank-no">{{item.rankText}}</view>
+            <view class="rank-copy">
+              <view class="rank-name">{{item.nickname}}</view>
+              <view class="rank-badge">{{item.gardenName}} · {{item.badge}}</view>
+            </view>
+            <view class="rank-score">{{item.score}}</view>
+          </view>
+        </block>
+      </view>
+      <view class="season-card social-tool-card">
+        <view class="season-card-head">
+          <view>
+            <view class="season-title">今日防偷</view>
+            <view class="season-desc">{{social.guard.statusText}}</view>
+          </view>
+          <view class="season-chip">x{{social.guard.itemCount}}</view>
+        </view>
+        <view class="social-tool-actions">
+          <view class="social-tool-btn {{social.guard.canActivate ? '' : 'friend-btn-disabled'}}" bindtap="activateGardenGuard">{{social.guard.actionText}}</view>
+          <button class="social-tool-btn invite-btn {{social.invite.claimed ? 'friend-btn-disabled' : ''}}" open-type="share">{{social.invite.actionText}}</button>
+        </view>
+        <view class="season-desc">{{social.invite.rewardText}} · 已邀请 {{social.invite.total}}</view>
+      </view>
+    </view>
+    <view class="steal-record-list" wx:if="{{social.stealRecords.length}}">
+      <view class="steal-record-head">
+        <view class="season-title">偷花记录反击</view>
+        <view class="section-side">{{social.dailyRevengeCount}}/{{social.dailyRevengeLimit}} 反击 · 待处理 {{social.pendingRevengeCount}}</view>
+      </view>
+      <block wx:for="{{social.stealRecords}}" wx:key="id">
+        <view class="steal-record steal-record-{{item.status}}">
+          <image class="steal-record-flower {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+          <view class="steal-record-copy">
+            <view class="steal-record-title">{{item.friendName}} · {{item.seedName}}</view>
+            <view class="steal-record-desc">{{item.detail}}</view>
+            <view class="steal-record-meta">{{item.createdAt}} · {{item.statusText}}</view>
+          </view>
+          <view class="friend-btn revenge-btn {{item.canRevenge ? '' : 'friend-btn-disabled'}}" data-id="{{item.id}}" bindtap="revengeFriendSteal">{{item.actionText}}</view>
+        </view>
+      </block>
+    </view>
+    <scroll-view scroll-x class="friend-scroll" show-scrollbar="false">
+      <view class="friend-row">
+        <block wx:for="{{social.friends}}" wx:for-item="friend" wx:key="id">
+          <view class="friend-card">
+            <view class="friend-head">
+              <view class="friend-avatar">{{friend.avatarText}}</view>
+              <view class="friend-copy">
+                <view class="friend-name">{{friend.nickname}}</view>
+                <view class="friend-garden">{{friend.gardenName}} · 亲密 {{friend.intimacy}}</view>
+                <view class="friend-guard">{{friend.guardText}} · {{friend.revengeText}}</view>
+              </view>
+            </view>
+            <view class="friend-meter">
+              <view class="friend-meter-head">
+                <text>{{friend.waterText}}</text>
+                <text>{{friend.helpedWaterToday ? '已帮' : '待帮'}}</text>
+              </view>
+              <view class="care-meter-track">
+                <view class="care-meter-fill care-meter-danger" style="width: {{friend.waterNeed}}%;"></view>
+              </view>
+            </view>
+            <view class="friend-meter">
+              <view class="friend-meter-head">
+                <text>{{friend.pestText}}</text>
+                <text>{{friend.helpedBugToday ? '已除' : '有虫'}}</text>
+              </view>
+              <view class="care-meter-track">
+                <view class="care-meter-fill care-meter-danger" style="width: {{friend.pestNeed}}%;"></view>
+              </view>
+            </view>
+            <view class="friend-flower-row">
+              <block wx:for="{{friend.availableFlowers}}" wx:for-item="flower" wx:key="seedId">
+                <view class="friend-flower">
+                  <image class="friend-flower-icon {{flower.animationClass}}" src="{{flower.sprite}}" mode="aspectFit"></image>
+                  <view>x{{flower.quantity}}</view>
+                </view>
+              </block>
+            </view>
+            <view class="friend-actions">
+              <view class="friend-btn {{friend.canWater ? '' : 'friend-btn-disabled'}}" data-id="{{friend.id}}" data-action="water" bindtap="helpFriend">浇水</view>
+              <view class="friend-btn bug-btn {{friend.canBug ? '' : 'friend-btn-disabled'}}" data-id="{{friend.id}}" data-action="bug" bindtap="helpFriend">除虫</view>
+              <view class="friend-btn steal-btn {{friend.canSteal ? '' : 'friend-btn-disabled'}}" data-id="{{friend.id}}" bindtap="stealFriendFlower">{{friend.actionText}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+    <view class="social-log-list" wx:if="{{social.logs.length}}">
+      <block wx:for="{{social.logs}}" wx:key="id">
+        <view class="social-log social-log-{{item.tone}}">{{item.title}} · {{item.detail}}</view>
+      </block>
+    </view>
+  </view>
+  </view>
+
+  <view wx:if="{{activeSection === 'field'}}">
+  <view class="greenhouse-board">
+    <view class="board-head">
+      <view>
+        <view class="board-title">动态温室地块</view>
+        <view class="board-desc">新玩家只开放 2 块地。后续升级温室、卖花和串门赚花晶币，再一块一块买地。</view>
+      </view>
+      <view class="board-chip">地块 {{greenhouse.unlockedPlotCount}}/{{greenhouse.totalPlotCount}}</view>
+    </view>
+    <view class="plot-economy-strip">
+      <view class="plot-rule-tile">
+        <view class="plot-rule-value">2</view>
+        <view class="plot-rule-label">开局地块</view>
+      </view>
+      <view class="plot-rule-tile">
+        <view class="plot-rule-value">每日</view>
+        <view class="plot-rule-label">开园送种</view>
+      </view>
+      <view class="plot-rule-tile">
+        <view class="plot-rule-value">0充值</view>
+        <view class="plot-rule-label">卖花/串门赚币</view>
+      </view>
+    </view>
+    <view class="next-unlock-banner" wx:if="{{greenhouse.nextPlotUnlock}}">
+      <view class="next-unlock-copy">
+        <view class="next-unlock-title">下一块地：{{greenhouse.nextPlotUnlock.unlockTitle}}</view>
+        <view class="next-unlock-desc">{{greenhouse.nextPlotUnlock.unlockText}} · {{greenhouse.nextPlotUnlock.blockedText}}</view>
+      </view>
+      <view class="next-unlock-cost">{{greenhouse.nextPlotUnlock.actionText}}</view>
+    </view>
+
+    <view class="plot-grid">
+      <block wx:for="{{plots}}" wx:key="id">
+        <view class="plot-card {{item.className}}" data-id="{{item.id}}" bindtap="selectPlot">
+          <view class="plot-id">0{{item.id}}</view>
+          <view class="plot-stage-badge">{{item.stageHint}}</view>
+          <view class="plot-glow" wx:if="{{item.status === 'mature'}}"></view>
+          <view class="plot-rare-ring" wx:if="{{item.imported}}"></view>
+          <view class="plot-lock-mark" wx:if="{{item.locked}}">LOCK</view>
+          <view class="plot-soil-cracks" wx:if="{{item.thirsty || item.soilWeak}}"></view>
+          <view class="plot-drop drop-a" wx:if="{{item.wet && item.seedId && !item.dead}}"></view>
+          <view class="plot-drop drop-b" wx:if="{{item.wet && item.seedId && !item.dead}}"></view>
+          <view class="plot-bug bug-a" wx:if="{{item.hasPest}}"></view>
+          <view class="plot-bug bug-b" wx:if="{{item.hasPest}}"></view>
+          <view class="plot-petal petal-one" wx:if="{{item.status === 'mature'}}"></view>
+          <view class="plot-petal petal-two" wx:if="{{item.status === 'mature'}}"></view>
+          <image class="plot-sprite {{item.status === 'growing' ? 'sprite-bob' : ''}} {{item.status === 'mature' ? 'sprite-celebrate' : ''}} {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+          <view class="plot-name">{{item.displayName}}</view>
+          <view class="plot-state">{{item.statusText}}</view>
+          <view class="plot-unlock-line" wx:if="{{item.locked}}">{{item.unlockText}}</view>
+          <view class="plot-care-row" wx:if="{{item.seedId}}">
+            <block wx:for="{{item.careMeters}}" wx:for-item="meter" wx:key="key">
+              <view class="plot-care-dot care-{{meter.tone}}"></view>
+            </block>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="action-panel">
+    <view class="panel-headline">
+      <view class="panel-title">{{selectedPlot.id}} 号地块</view>
+      <view class="panel-tag">{{selectedPlot.stageName}}</view>
+    </view>
+    <view class="panel-copy">{{selectedPlot.lastAction || '选择下一步动作'}}</view>
+
+    <view class="selected-view">
+      <view class="selected-rare-ring" wx:if="{{selectedPlot.imported}}"></view>
+      <image class="selected-sprite {{selectedPlot.status === 'mature' ? 'sprite-celebrate' : ''}} {{selectedPlot.animationClass}}" src="{{selectedPlot.sprite || '/images/pixel/plot-empty.png'}}" mode="aspectFit"></image>
+      <view class="selected-meta">
+        <view class="selected-name">{{selectedPlot.displayName}}</view>
+        <view class="selected-desc" wx:if="{{selectedPlot.locked}}">{{selectedPlot.unlockText}} · {{selectedPlot.unlockBlockedText}}</view>
+        <view class="selected-desc" wx:elif="{{selectedSeed}}">{{selectedSeed.rarityName}} · 成长 {{selectedProgress}}% · 真花价值 ¥{{selectedSeed.exchangeValue}}</view>
+        <view class="selected-desc" wx:else>从下方种子背包里挑一颗，别让空地闲着。</view>
+        <view class="growth-stage-row" wx:if="{{selectedSeed}}">
+          <view class="growth-step {{selectedPlot.stage >= 1 ? 'growth-step-on' : ''}}">种</view>
+          <view class="growth-step {{selectedPlot.stage >= 2 ? 'growth-step-on' : ''}}">芽</view>
+          <view class="growth-step {{selectedPlot.stage >= 3 ? 'growth-step-on' : ''}}">叶</view>
+          <view class="growth-step {{selectedPlot.stage >= 4 ? 'growth-step-on' : ''}}">苞</view>
+          <view class="growth-step {{selectedPlot.stage >= 5 ? 'growth-step-on' : ''}}">花</view>
+        </view>
+        <view class="selected-progress" wx:if="{{selectedSeed}}">
+          <view class="selected-progress-fill" style="width: {{selectedProgress}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="care-round-board care-round-{{careRound.tone}}" wx:if="{{careRound}}">
+      <view class="care-round-main">
+        <view class="care-round-title">{{careRound.title}}</view>
+        <view class="care-round-desc">{{careRound.desc}}</view>
+        <view class="care-round-reward">{{careRound.rewardText}}</view>
+      </view>
+      <view class="care-round-steps">
+        <block wx:for="{{careRound.steps}}" wx:key="name">
+          <view class="care-round-step {{item.done ? 'care-round-step-done' : ''}}">
+            <view class="care-round-step-name">{{item.name}}</view>
+            <view class="care-round-step-value">{{item.value}}%</view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <view class="unlock-panel" wx:if="{{selectedPlot.locked}}">
+      <view class="unlock-copy">
+        <view class="unlock-title">{{selectedPlot.unlockTitle}}</view>
+        <view class="unlock-desc">花晶币只能靠卖花、帮好友、偷花、邀请和任务获得，不能充值。</view>
+      </view>
+      <view class="unlock-btn {{selectedPlot.canUnlock ? '' : 'task-done'}}" bindtap="unlockPlot">{{selectedPlot.canUnlock ? '解锁地块' : selectedPlot.unlockBlockedText}}</view>
+    </view>
+
+    <view class="plot-actions" wx:if="{{selectedPlot.status === 'growing'}}">
+      <view class="tool-btn tool-water" data-type="water" bindtap="usePlotTool">
+        <image class="tool-icon" src="/images/pixel/tool-water.png" mode="aspectFit"></image>
+        <view>浇水</view>
+      </view>
+      <view class="tool-btn tool-fertilizer" data-type="fertilizer" bindtap="usePlotTool">
+        <image class="tool-icon" src="/images/pixel/tool-fertilizer.png" mode="aspectFit"></image>
+        <view>施肥</view>
+      </view>
+    </view>
+    <view class="care-strip" wx:if="{{selectedPlot.seedId && !selectedPlot.dead}}">
+      <block wx:for="{{careItems}}" wx:key="type">
+        <view class="care-btn care-{{item.tone}}" data-type="{{item.type}}" bindtap="useCareAction">
+          <view class="care-name">{{item.name}}</view>
+          <view class="care-effect">{{item.effect}}</view>
+          <view class="care-qty">{{item.qtyText}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="harvest-btn" wx:if="{{selectedPlot.status === 'mature'}}" bindtap="harvestPlot">立即收获真花券</view>
+    <view class="harvest-btn clear-btn" wx:if="{{selectedPlot.dead}}" bindtap="clearDeadPlot">清理枯死地块</view>
+
+    <view class="care-panel" wx:if="{{selectedPlot.seedId}}">
+      <view class="care-panel-title">养护状态</view>
+      <view class="care-meter-list">
+        <block wx:for="{{selectedPlot.careMeters}}" wx:key="key">
+          <view class="care-meter">
+            <view class="care-meter-head">
+              <text>{{item.label}}</text>
+              <text>{{item.value}}</text>
+            </view>
+            <view class="care-meter-track">
+              <view class="care-meter-fill care-meter-{{item.tone}}" style="width: {{item.progress}}%;"></view>
+            </view>
+          </view>
+        </block>
+      </view>
+      <view class="health-strip">
+        <view class="health-head">
+          <text>健康</text>
+          <text>{{selectedPlot.healthText}}</text>
+        </view>
+        <view class="care-meter-track">
+          <view class="care-meter-fill care-meter-health" style="width: {{selectedPlot.healthProgress}}%;"></view>
+        </view>
+      </view>
+      <view class="warning-row">
+        <block wx:for="{{selectedPlot.warnings}}" wx:key="*this">
+          <view class="warning-chip">{{item}}</view>
+        </block>
+        <view class="warning-copy">{{selectedPlot.moodText}}</view>
+      </view>
+    </view>
+
+    <view class="seed-strip" wx:if="{{selectedPlot.status === 'empty'}}">
+      <view class="seed-strip-title">种子背包</view>
+      <scroll-view scroll-x class="seed-scroll" show-scrollbar="false">
+        <view class="seed-row">
+          <block wx:for="{{plotSeeds}}" wx:key="id">
+            <view class="seed-card {{item.rarityClass}} {{item.canPlant ? 'seed-ready' : 'seed-locked'}}" data-id="{{item.id}}" bindtap="plantSeed">
+              <image class="seed-icon {{item.rarity === 'rare' || item.rarity === 'epic' || item.rarity === 'imported' ? 'seed-shimmer' : ''}} {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+              <view class="seed-name">{{item.name}}</view>
+              <view class="seed-meta">{{item.rarityName}} · {{item.totalDays}} 天</view>
+              <view class="seed-stock">{{item.stockText}}</view>
+              <view class="seed-action">{{item.plantText}}</view>
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="content-block tool-shop-block">
+    <view class="section-head">
+      <view>
+        <view class="section-title">花晶币工具铺</view>
+        <view class="section-subtitle">不能充值。道具和自动工具都要靠卖花、串门、偷花和邀请攒币买。</view>
+      </view>
+      <view class="section-side">{{greenhouse.flowerCoins}} {{greenhouse.coinName}}</view>
+    </view>
+    <scroll-view scroll-x class="seed-scroll" show-scrollbar="false">
+      <view class="seed-row">
+        <block wx:for="{{careShop}}" wx:key="type">
+          <view class="shop-card">
+            <view class="shop-title">{{item.name}}</view>
+            <view class="shop-desc">{{item.desc}}</view>
+            <view class="shop-meta">库存 x{{item.quantity}} · {{item.coinText}}</view>
+            <view class="shop-btn {{item.actionClass}}" data-type="{{item.type}}" bindtap="buyCareItem">{{item.actionText}}</view>
+          </view>
+        </block>
+        <block wx:for="{{automationTools}}" wx:key="id">
+          <view class="shop-card automation-card">
+            <view class="shop-title">{{item.name}}</view>
+            <view class="shop-desc">{{item.desc}}</view>
+            <view class="shop-meta">{{item.coinText}} · Lv.{{item.unlockLevel}}</view>
+            <view class="shop-btn {{item.actionClass}}" data-id="{{item.id}}" bindtap="buyAutomationTool">{{item.actionText}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="main-flower-card">
+    <view class="main-flower-top">
+      <view>
+        <view class="board-title">主花成长线</view>
+        <view class="board-desc">{{seed.name}} {{stageName}}，还差约 {{remainingDays}} 天开花。</view>
+      </view>
+      <view class="main-progress">{{progress}}%</view>
+    </view>
+    <view class="main-progress-bar">
+      <view class="main-progress-fill" style="width: {{progress}}%;"></view>
+    </view>
+    <view class="item-strip">
+      <block wx:for="{{items}}" wx:key="type">
+        <view class="item-tile {{item.type === 'sunshine' ? 'item-tile-bright' : ''}}" data-type="{{item.type}}" bindtap="useItem">
+          <image class="item-icon" src="{{item.icon}}" mode="aspectFit"></image>
+          <view class="item-name">{{item.name}}</view>
+          <view class="item-effect">{{item.effect}}</view>
+          <view class="item-qty">x{{item.quantity}}</view>
+        </view>
+      </block>
+    </view>
+    <view class="harvest-btn main-harvest" wx:if="{{progress >= 100}}" bindtap="harvest">主花收获</view>
+  </view>
+  </view>
+
+  <view wx:if="{{activeSection === 'economy'}}">
+  <view class="content-block">
+    <view class="section-head">
+      <view>
+        <view class="section-title">虚拟花市</view>
+        <view class="section-subtitle">把自己种出来的花卖成花晶币，再去买真花时直接抵扣。</view>
+      </view>
+      <view class="section-side" bindtap="toggleCoinDiscount">{{market.discountPreview.enabled ? '已开启抵扣' : '抵扣已关闭'}}</view>
+    </view>
+    <view class="market-wallet" wx:if="{{market}}">
+      <view class="wallet-main">
+        <view class="wallet-value">{{market.flowerCoins}} {{market.coinName}}</view>
+        <view class="wallet-meta">{{market.rateText}} · 单笔最高抵扣 {{market.discountCapRate}}%</view>
+      </view>
+      <view class="wallet-note">{{market.lastTradeText}}</view>
+      <view class="wallet-preview">{{market.discountPreview.summaryText}}</view>
+    </view>
+    <scroll-view scroll-x class="seed-scroll" show-scrollbar="false" wx:if="{{market}}">
+      <view class="seed-row">
+        <block wx:for="{{market.inventory}}" wx:key="seedId">
+          <view class="seed-card {{item.canSell ? 'seed-ready' : 'seed-locked'}}">
+            <image class="seed-icon {{item.animationClass}}" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="seed-name">{{item.seed.name}}</view>
+            <view class="seed-meta">{{item.seed.rarityName}} · 库存 {{item.quantity}}</view>
+            <view class="seed-stock">可卖 {{item.marketText}}</view>
+            <view class="seed-action" data-id="{{item.seedId}}" bindtap="sellFlower">{{item.canSell ? '卖出 1 朵' : '暂无库存'}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-head">
+      <view>
+        <view class="section-title">真花兑换中心</view>
+        <view class="section-subtitle">游戏奖励必须能流向真实花束履约和加购订单。</view>
+      </view>
+      <view class="section-side" bindtap="goCart">去购物车</view>
+    </view>
+    <view class="coupon-card empty-coupon" wx:if="{{!exchangeCenter.length}}">
+      温室开花后，真实鲜花兑换券会出现在这里。
+    </view>
+    <block wx:for="{{exchangeCenter}}" wx:key="id">
+      <view class="exchange-card {{item.toneClass}}">
+        <image class="coupon-icon" src="{{item.seedSprite}}" mode="aspectFit"></image>
+        <view class="coupon-main">
+          <view class="coupon-name">{{item.name}}</view>
+          <view class="coupon-desc">{{item.seedName}} · 面值 ¥{{item.value}} · {{item.status}}</view>
+          <view class="coupon-desc" wx:if="{{item.productName}}">可对应 {{item.productName}}</view>
+        </view>
+        <view class="exchange-actions">
+          <view class="exchange-btn real-btn" wx:if="{{item.canRedeemRealFlower}}" data-id="{{item.id}}" bindtap="redeemRealFlower">寄真花</view>
+          <view class="exchange-btn buy-btn" wx:if="{{item.canUpgradePurchase}}" data-id="{{item.id}}" bindtap="upgradeCoupon">去加购</view>
+          <view class="exchange-status" wx:if="{{!item.canRedeemRealFlower && !item.canUpgradePurchase}}">{{item.actionText}}</view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <view class="market-link card">
+    <view class="market-link-copy">
+      <view class="market-link-title">真花购买补给站</view>
+      <view class="market-link-desc">下单真实花束会恢复温室活力，并掉落更多花种，推动用户从游戏回到交易。</view>
+    </view>
+    <view class="primary-btn market-link-btn" bindtap="goMarket">去买真花</view>
+  </view>
+  </view>
+
+  <view wx:if="{{activeSection === 'progress'}}">
+  <view class="content-block">
+    <view class="section-head">
+      <view>
+        <view class="section-title">掉落与种子预告</view>
+        <view class="section-subtitle">让用户总觉得下一次可能掉更好的花种。</view>
+      </view>
+      <view class="section-side">最近 {{rewardDrops.length}} 条</view>
+    </view>
+    <view class="drop-list">
+      <block wx:for="{{rewardDrops}}" wx:key="id">
+        <view class="drop-card drop-{{item.tone}}">
+          <view class="drop-title">{{item.title}}</view>
+          <view class="drop-desc">{{item.detail}}</view>
+        </view>
+      </block>
+    </view>
+    <scroll-view scroll-x class="achievement-scroll" show-scrollbar="false">
+      <view class="achievement-row">
+        <block wx:for="{{rewardCatalog}}" wx:key="id">
+          <view class="achievement-card reward-card">
+            <image class="achievement-icon" src="{{item.sprite}}" mode="aspectFit"></image>
+            <view class="achievement-title">{{item.title}}</view>
+            <view class="achievement-desc">{{item.desc}}</view>
+            <view class="achievement-reward">价值 ¥{{item.value}}</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">温室成就</view>
+    <scroll-view scroll-x class="achievement-scroll" show-scrollbar="false">
+      <view class="achievement-row">
+        <block wx:for="{{greenhouse.achievements}}" wx:key="id">
+          <view class="achievement-card {{item.unlocked ? 'achievement-open' : ''}}">
+            <image class="achievement-icon" src="{{item.unlocked ? '/images/pixel/reward-coupon.png' : '/images/pixel/plot-empty.png'}}" mode="aspectFit"></image>
+            <view class="achievement-title">{{item.title}}</view>
+            <view class="achievement-desc">{{item.desc}}</view>
+            <view class="achievement-reward">+{{item.rewardXp}} XP</view>
+          </view>
+        </block>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">每日任务</view>
+    <view class="task-list">
+      <block wx:for="{{tasks}}" wx:key="id">
+        <view class="task-card">
+          <view class="task-main">
+            <view class="task-title">{{item.name}}</view>
+            <view class="task-desc">完成后主花成长 +{{item.rewardGrowth}}</view>
+          </view>
+          <view class="task-status {{item.completed ? 'task-done' : ''}}" data-id="{{item.id}}" bindtap="runTask">
+            {{item.completed ? '已完成' : item.action}}
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+  </view>
+
+  <view class="reward-overlay" wx:if="{{rewardOverlayVisible && rewardOverlay}}">
+    <view class="reward-backdrop" bindtap="closeRewardOverlay"></view>
+    <view class="reward-panel reward-{{rewardOverlay.tone}}">
+      <view class="reward-rays"></view>
+      <view class="reward-spark spark-one"></view>
+      <view class="reward-spark spark-two"></view>
+      <image class="reward-sprite" src="{{rewardOverlay.sprite}}" mode="aspectFit"></image>
+      <view class="reward-title">{{rewardOverlay.title}}</view>
+      <view class="reward-desc">{{rewardOverlay.desc}}</view>
+      <view class="reward-next">{{rewardOverlay.nextText}}</view>
+      <view class="reward-actions">
+        <view class="reward-primary" wx:if="{{rewardOverlay.primary}}" bindtap="handleRewardPrimary">{{rewardOverlay.primary}}</view>
+        <view class="reward-secondary" bindtap="closeRewardOverlay">{{rewardOverlay.secondary}}</view>
+      </view>
+    </view>
+  </view>
+</view>

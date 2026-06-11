@@ -1,0 +1,144 @@
+<view class="page-shell profile-page" wx:if="{{user && memberSnapshot}}">
+  <view class="member-hero">
+    <view class="member-top">
+      <view class="avatar">花</view>
+      <view class="profile-main">
+        <view class="nickname">{{user.nickname}}</view>
+        <view class="member">{{level.name}} · {{level.rights}}</view>
+      </view>
+      <view class="risk-chip {{memberSnapshot.careRisk === '活跃' ? 'risk-good' : ''}}">{{memberSnapshot.careRisk}}</view>
+    </view>
+    <view class="hero-metrics">
+      <view>
+        <view class="metric-value">¥{{user.totalConsume}}</view>
+        <view class="metric-label">累计消费</view>
+      </view>
+    <view>
+      <view class="metric-value">{{user.points}}</view>
+      <view class="metric-label">可用积分</view>
+    </view>
+    <view>
+      <view class="metric-value">{{market.flowerCoins}}</view>
+      <view class="metric-label">{{market.coinName}}</view>
+    </view>
+    <view>
+      <view class="metric-value">{{level.pointMultiplier}}x</view>
+      <view class="metric-label">积分倍率</view>
+    </view>
+    </view>
+    <view class="progress-card">
+      <view class="progress-head">
+        <view>{{memberSnapshot.progressText}}</view>
+        <view>{{memberSnapshot.progressValue}}%</view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{memberSnapshot.progressValue}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="tag-row">
+    <block wx:for="{{memberSnapshot.profileTags}}" wx:key="*this">
+      <view class="profile-tag">{{item}}</view>
+    </block>
+    <view class="profile-tag" wx:if="{{memberSnapshot.assignedDesigner}}">已分配花艺师</view>
+  </view>
+
+  <view class="greenhouse-entry" wx:if="{{greenhouse && garden}}" bindtap="goGarden">
+    <image class="greenhouse-entry-icon" src="/images/pixel/hut-admin.png" mode="aspectFit"></image>
+    <view class="greenhouse-entry-copy">
+      <view class="greenhouse-entry-title">温室经营进度</view>
+      <view class="greenhouse-entry-desc">Lv.{{greenhouse.level.level}} {{greenhouse.level.name}} · {{garden.matureCount}} 块可收获 · {{greenhouse.unlockedAchievements.length}} 个成就</view>
+      <view class="greenhouse-entry-track">
+        <view class="greenhouse-entry-fill" style="width: {{greenhouse.levelProgress}}%;"></view>
+      </view>
+    </view>
+    <view class="greenhouse-entry-arrow">查看</view>
+  </view>
+
+  <view class="admin-entry" bindtap="goAdmin">
+    <view class="admin-mark">OP</view>
+    <view class="admin-copy">
+      <view class="admin-title">花艺运营管理台</view>
+      <view class="admin-desc">用经营游戏的方式管理库存、会员节奏、订单推进和活动反馈</view>
+    </view>
+    <view class="admin-arrow">进入</view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">会员等级体系</view>
+    <view class="level-ladder">
+      <block wx:for="{{memberLevels}}" wx:key="level">
+        <view class="level-card {{level.level === item.level ? 'level-current' : ''}}">
+          <view class="level-dot" style="background: {{item.tone}};"></view>
+          <view class="level-main">
+            <view class="level-name">{{item.name}}</view>
+            <view class="level-desc">累计消费 ¥{{item.consume}} · 积分 {{item.pointMultiplier}}x</view>
+          </view>
+          <view class="level-badge" wx:if="{{level.level === item.level}}">当前</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">当前权益</view>
+    <view class="benefit-grid">
+      <block wx:for="{{level.benefits}}" wx:key="*this">
+        <view class="benefit-card card">
+          <view class="benefit-mark"></view>
+          <view class="benefit-text">{{item}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">会员运营动作</view>
+    <view class="ops-panel">
+      <block wx:for="{{memberCareTemplates}}" wx:key="id">
+        <view class="ops-card">
+          <view>
+            <view class="ops-title">{{item.title}}</view>
+            <view class="ops-desc">{{item.desc}}</view>
+          </view>
+          <view class="ops-btn" data-id="{{item.id}}" bindtap="triggerCare">执行</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="feature-grid">
+    <view class="feature-card card">我的订单 {{orders.length}}</view>
+    <view class="feature-card card" bindtap="goSpace">花园作品 {{displayGarden.savedWorks.length}}</view>
+    <view class="feature-card card" bindtap="goSpace">收获花库存 {{displayGarden.inventoryCount}}</view>
+    <view class="feature-card card" bindtap="goExhibition">展馆热度 {{exhibition.heat}}</view>
+    <view class="feature-card card" bindtap="goExhibition">稀有馆藏 {{exhibition.rareCollectedCount}}/{{exhibition.totalRareCount}}</view>
+    <view class="feature-card card" bindtap="goSpace">榜单票数 {{displayGarden.voteCount}}</view>
+    <view class="feature-card card">优惠券 {{coupons.length}}</view>
+    <view class="feature-card card">兑换券 {{exchangeCoupons.length}}</view>
+    <view class="feature-card card">待寄真花 {{pendingRealCoupons}}</view>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">运营记录</view>
+    <view class="empty-line card" wx:if="{{!memberOps.careHistory.length}}">会员关怀和升级记录会出现在这里。</view>
+    <block wx:for="{{memberOps.careHistory}}" wx:key="id">
+      <view class="line-card card">
+        <view class="line-title">{{item.title}}</view>
+        <view class="line-desc">{{item.detail}} · {{item.createdAt}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="content-block">
+    <view class="section-title">最近花园作品</view>
+    <view class="empty-line card" wx:if="{{!displayGarden.savedWorks.length}}">保存的花园作品会出现在这里，去我的花园摆一张图案吧。</view>
+    <block wx:for="{{displayGarden.savedWorks}}" wx:key="id">
+      <view class="line-card card" bindtap="goSpace">
+        <view class="line-title">{{item.title}}</view>
+        <view class="line-desc">{{item.layoutCount}} 朵收获花 · {{item.votes}} 票 · {{item.submitted ? '已参赛' : '草稿'}} · {{item.createdAt}}</view>
+      </view>
+    </block>
+  </view>
+</view>

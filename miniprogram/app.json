@@ -1,0 +1,62 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/space/index",
+    "pages/exhibition/index",
+    "pages/market/index",
+    "pages/product/index",
+    "pages/garden/index",
+    "pages/cart/index",
+    "pages/order/index",
+    "pages/admin/index",
+    "pages/profile/index"
+  ],
+  "window": {
+    "backgroundColor": "#1F2D1F",
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1F2D1F",
+    "navigationBarTitleText": "秘密花园",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#756f64",
+    "selectedColor": "#739554",
+    "backgroundColor": "#F8EBCC",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/icons/home.png",
+        "selectedIconPath": "images/icons/home-active.png"
+      },
+      {
+        "pagePath": "pages/space/index",
+        "text": "花园",
+        "iconPath": "images/icons/business.png",
+        "selectedIconPath": "images/icons/business-active.png"
+      },
+      {
+        "pagePath": "pages/market/index",
+        "text": "市集",
+        "iconPath": "images/icons/goods.png",
+        "selectedIconPath": "images/icons/goods-active.png"
+      },
+      {
+        "pagePath": "pages/garden/index",
+        "text": "花田",
+        "iconPath": "images/icons/examples.png",
+        "selectedIconPath": "images/icons/examples-active.png"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的",
+        "iconPath": "images/icons/usercenter.png",
+        "selectedIconPath": "images/icons/usercenter-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

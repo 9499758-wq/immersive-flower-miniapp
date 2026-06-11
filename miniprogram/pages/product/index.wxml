@@ -1,0 +1,75 @@
+<view class="page-shell product-page" wx:if="{{product}}">
+  <view class="detail-hero">
+    <image class="detail-supply-bg" src="{{supplyImage}}" mode="aspectFill"></image>
+    <view class="detail-shade"></view>
+    <image class="detail-bouquet" src="/images/immersive/bouquet-{{product.cover}}.png" mode="aspectFit"></image>
+    <view class="detail-caption">
+      <view class="caption-kicker">{{product.category}} · {{product.marketTag}}</view>
+      <view class="caption-name">{{product.name}}</view>
+    </view>
+  </view>
+
+  <view class="detail-card card">
+    <view class="detail-name">{{product.name}}</view>
+    <view class="detail-meta">{{product.category}} · 已售 {{product.sales}} · 库存 {{product.stock}}</view>
+    <view class="detail-unavailable" wx:if="{{unavailable}}">{{unavailableText}}</view>
+    <view class="detail-price">¥{{product.price}} <text>¥{{product.originalPrice}}</text></view>
+    <view class="detail-desc">{{product.desc}}</view>
+  </view>
+
+  <view class="supply-card card" wx:if="{{greenhouse}}">
+    <view class="panel-title">真花补给奖励</view>
+    <view class="supply-row">
+      <view class="supply-item">
+        <view class="supply-value">+活力</view>
+        <view class="supply-label">加购即补 1 点</view>
+      </view>
+      <view class="supply-item">
+        <view class="supply-value">掉种子</view>
+        <view class="supply-label">提交订单后发放</view>
+      </view>
+      <view class="supply-item">
+        <view class="supply-value">{{greenhouse.energy}}/{{greenhouse.maxEnergy}}</view>
+        <view class="supply-label">当前温室活力</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="supply-card card" wx:if="{{market}}">
+    <view class="panel-title">花晶币折扣</view>
+    <view class="supply-row">
+      <view class="supply-item">
+        <view class="supply-value">{{market.flowerCoins}}</view>
+        <view class="supply-label">{{market.coinName}}</view>
+      </view>
+      <view class="supply-item">
+        <view class="supply-value">{{market.rateText}}</view>
+        <view class="supply-label">兑换比例</view>
+      </view>
+      <view class="supply-item">
+        <view class="supply-value">{{market.discountPreview.summaryText}}</view>
+        <view class="supply-label">当前购物车可抵</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="supply-link-panel card">
+    <view class="panel-title">游戏补给联动</view>
+    <view class="supply-link-row">
+      <view class="supply-link-chip">补温室活力</view>
+      <view class="supply-link-chip">掉落花种</view>
+      <view class="supply-link-chip">花晶币可抵扣</view>
+    </view>
+  </view>
+
+  <view class="care-card card">
+    <view class="panel-title">养护指南</view>
+    <view class="care-text">{{product.care}}</view>
+  </view>
+
+  <view class="bottom-bar card">
+    <view class="cart-mini" bindtap="goCart">🛒 {{totalCount}}</view>
+    <view class="ghost-btn {{unavailable ? 'disabled-buy-btn' : ''}}" bindtap="addToCart">{{unavailable ? '暂不可加购' : '加入购物车'}}</view>
+    <view class="primary-btn {{unavailable ? 'disabled-buy-btn' : ''}}" bindtap="buyNow">{{unavailable ? '已下架' : '立即购买'}}</view>
+  </view>
+</view>
