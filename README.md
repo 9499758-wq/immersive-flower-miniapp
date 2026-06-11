@@ -4,6 +4,16 @@
 
 当前版本使用本地 mock 数据驱动，适合产品原型验证、UI/交互演示和后端接入前的功能走查。
 
+## 产品截图
+
+| 首页 | 花田养成 | 我的花园 |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="220" alt="首页截图"> | <img src="docs/screenshots/garden.png" width="220" alt="花田养成截图"> | <img src="docs/screenshots/space.png" width="220" alt="我的花园截图"> |
+
+| 展馆 | 真花市集 | 运营管理台 |
+| --- | --- | --- |
+| <img src="docs/screenshots/exhibition.png" width="220" alt="展馆截图"> | <img src="docs/screenshots/market.png" width="220" alt="真花市集截图"> | <img src="docs/screenshots/admin.png" width="220" alt="运营管理台截图"> |
+
 ## 功能亮点
 
 - 首页：像素花园入口、每日打卡、稀有种子抽取、排行榜与真花补给引导。
