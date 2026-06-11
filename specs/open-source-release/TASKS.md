@@ -6,4 +6,4 @@
 - [x] 运行 JS/JSON 语法检查。
 - [x] 生成源码压缩包。
 - [x] 初始化 Git 并创建首个提交。
-- [ ] 推送到公开 GitHub 仓库：等待 `gh auth login` 完成认证。
+- [x] 推送到公开 GitHub 仓库。
